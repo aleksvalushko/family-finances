@@ -7,20 +7,49 @@ import { CategoriesProvider } from '@/context/CategoriesContext';
 import { TransactionDrawerProvider } from '@/context/TransactionDrawerContext';
 import { PendingProvider } from '@/context/PendingContext';
 import { AppShell } from '@/components/AppShell';
+import { createClient } from '@/lib/supabase/server';
+import { TransactionsRealtime } from '@/components/TransactionsRealtime';
+import { OptimisticTransactionsProvider } from '@/context/OptimisticTransactionsContext';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
-		<TransactionDrawerProvider>
-			<PendingProvider>
-				<AppShell>
-					<div className='flex flex-1 flex-col'>{children}</div>
-					<Suspense fallback={null}>
-						<AppMenu />
-					</Suspense>
-				</AppShell>
-			</PendingProvider>
-		</TransactionDrawerProvider>
+		<OptimisticTransactionsProvider>
+			<TransactionDrawerProvider>
+				<PendingProvider>
+					<AppShell>
+						<Suspense fallback={null}>
+							<RealtimeSlot />
+						</Suspense>
+						<div className='flex flex-1 flex-col'>{children}</div>
+						<Suspense fallback={null}>
+							<AppMenu />
+						</Suspense>
+					</AppShell>
+				</PendingProvider>
+			</TransactionDrawerProvider>
+		</OptimisticTransactionsProvider>
 	);
+}
+
+async function RealtimeSlot() {
+	await connection();
+
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return null;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return null;
+
+	return <TransactionsRealtime familyId={profile.family_id} />;
 }
 
 async function AppMenu() {

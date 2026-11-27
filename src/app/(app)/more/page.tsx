@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import { ChevronLeft } from 'lucide-react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
+import { formatMoney } from '@/lib/money';
 
 async function signOut() {
 	'use server';
@@ -57,12 +58,6 @@ async function HomeContent() {
 
 	const balance = income - expense;
 
-	const money = new Intl.NumberFormat('be-BY', {
-		style: 'currency',
-		currency: 'BYN',
-		maximumFractionDigits: 2,
-	});
-
 	return (
 		<main className='flex flex-col items-center justify-start gap-4 px-4'>
 			<FamilyPagesHeader
@@ -71,9 +66,9 @@ async function HomeContent() {
 				userName={user.user_metadata.name}
 			/>
 			<div className='balance-card'>
-				<p>{money.format(balance)}</p>
-				<p>Доход {money.format(income)}</p>
-				<p>Расход {money.format(expense)}</p>
+				<p>{formatMoney(balance)}</p>
+				<p>Доход {formatMoney(income)}</p>
+				<p>Расход {formatMoney(expense)}</p>
 			</div>
 			<form action={signOut}>
 				<Button type='submit' className='w-fit'>

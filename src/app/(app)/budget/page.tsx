@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
+import { formatMoney } from '@/lib/money';
 
 async function HomeContent() {
 	await connection();
@@ -44,12 +45,6 @@ async function HomeContent() {
 
 	const balance = income - expense;
 
-	const money = new Intl.NumberFormat('be-BY', {
-		style: 'currency',
-		currency: 'BYN',
-		maximumFractionDigits: 2,
-	});
-
 	return (
 		<main className='flex flex-col items-center justify-start gap-4 px-4'>
 			<FamilyPagesHeader
@@ -58,9 +53,9 @@ async function HomeContent() {
 				userName={user.user_metadata.name}
 			/>
 			<div className='balance-card'>
-				<p>{money.format(balance)}</p>
-				<p>Доход {money.format(income)}</p>
-				<p>Расход {money.format(expense)}</p>
+				<p>{formatMoney(balance)}</p>
+				<p>Доход {formatMoney(income)}</p>
+				<p>Расход {formatMoney(expense)}</p>
 			</div>
 		</main>
 	);

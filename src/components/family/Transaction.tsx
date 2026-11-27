@@ -7,6 +7,7 @@ import { useCategories } from '@/context/CategoriesContext';
 import { CategoryIcon } from '@/lib/category-icons';
 import Link from 'next/link';
 import { useTransactionDrawer } from '@/context/TransactionDrawerContext';
+import { CURRENCY } from '@/lib/money';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -35,14 +36,6 @@ export function Transaction({
 	const { close } = useTransactionDrawer();
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
-
-	const currency = new Intl.NumberFormat('be-BY', {
-		style: 'currency',
-		currency: 'BYN',
-		maximumFractionDigits: 0,
-	})
-		.formatToParts(0)
-		.find((part) => part.type === 'currency')?.value;
 
 	function press(key: string) {
 		if (key === 'back') {
@@ -78,7 +71,7 @@ export function Transaction({
 				<p className='eyebrow'>СУММА</p>
 				<div className='text-[39px] font-semibold tracking-[.05em]'>
 					<span>{raw}</span>
-					<span className='ml-[7px] text-[22px] text-[#718095]'>{currency}</span>
+					<span className='ml-[7px] text-[22px] text-[#718095]'>{CURRENCY}</span>
 				</div>
 			</div>
 			<div className='grid grid-cols-6 gap-4'>

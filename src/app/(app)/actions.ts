@@ -67,6 +67,7 @@ export async function getTransactions(limit?: number) {
 }
 
 export async function createTransaction(input: {
+	id: string;
 	amount: number;
 	type: TRANSACTION_OPTION_TYPE;
 	note?: string | null;
@@ -88,6 +89,7 @@ export async function createTransaction(input: {
 	if (!profile?.family_id) return { error: 'Нет семьи' };
 
 	const { error } = await supabase.from('transactions').insert({
+		id: input.id,
 		family_id: profile.family_id,
 		user_id: user.id,
 		amount: input.amount,

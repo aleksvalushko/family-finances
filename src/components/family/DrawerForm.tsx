@@ -8,7 +8,9 @@ import {
 	createTransaction as createTransactionToDb,
 	updateTransaction as updateTransactionInDB,
 } from '@/app/(app)/actions';
-import { usePending } from '@/context/PendingContext';
+import { useCategories } from '@/context/CategoriesContext';
+import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
+import { TRANSACTION_TYPE } from '@/types';
 
 export function DrawerForm({
 	draft,
@@ -17,7 +19,9 @@ export function DrawerForm({
 	draft: TRANSACTION_DRAFT | null;
 	close: () => void;
 }) {
-	const run = usePending();
+	const categories = useCategories();
+	const { addOptimistic, removeOptimistic } = useOptimisticTransactions();
+
 	const [amount, setAmount] = useState(draft?.amount ?? 0);
 	const [note, setNote] = useState(draft?.note ?? '');
 	const [categoryId, setCategoryId] = useState(draft?.categoryId ?? '');
@@ -26,27 +30,44 @@ export function DrawerForm({
 
 	async function createTransaction(type: TRANSACTION_OPTION_TYPE) {
 		if (amount <= 0) return;
-		run(async () => {
-			let result = null;
-			if (draft) {
-				result = await updateTransactionInDB({
-					id: draft.id,
+
+		const id = draft?.id ?? crypto.randomUUID();
+		const category = categories.find((item) => item.id === categoryId) ?? null;
+		const noteValue = note.trim() === '' ? null : note.trim();
+
+		const optimisticRow: TRANSACTION_TYPE = {
+			id,
+			amount,
+			type,
+			note: noteValue,
+			created_at: new Date().toISOString(), // для новой; для edit см. ниже
+			categoryId: categoryId || null,
+			categories: category ? { name: category.name, icon: category.icon } : null,
+		};
+
+		addOptimistic(optimisticRow);
+		close();
+
+		const result = draft
+			? await updateTransactionInDB({
+					id,
 					amount,
 					type,
-					note,
-					categoryId,
-				});
-			} else {
-				result = await createTransactionToDb({
+					note: noteValue,
+					categoryId: categoryId || null,
+				})
+			: await createTransactionToDb({
+					id,
 					amount,
 					type,
-					note,
-					categoryId,
+					note: noteValue,
+					categoryId: categoryId || null,
 				});
-			}
-			if (result?.error) return;
-			close();
-		});
+
+		if (result?.error) {
+			removeOptimistic(id);
+			console.error(result.error); // потом можно заменить на текст в UI
+		}
 	}
 
 	return (
