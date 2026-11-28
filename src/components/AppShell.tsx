@@ -8,6 +8,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 	const withNav = !pathname.startsWith('/categories');
 
 	return (
-		<div className={`flex min-h-full flex-col pt-[27px] ${withNav ? 'pb-20' : ''}`}>{children}</div>
+		<div className={`flex min-h-full flex-1 flex-col pt-[27px] ${withNav ? 'pb-20' : ''}`}>
+			{children}
+		</div>
 	);
 }

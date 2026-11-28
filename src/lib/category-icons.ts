@@ -1,11 +1,22 @@
 import {
+	Banknote,
 	CarFront,
+	ChartNoAxesColumn,
 	CircleDollarSign,
+	Coffee,
+	CreditCard,
 	Ellipsis,
+	Gift,
+	GraduationCap,
 	Groceries,
+	Handbag,
+	Heart,
 	Home,
-	type LucideIcon,
 	Popcorn,
+	UserGroup,
+	Users,
+	Wallet,
+	type LucideIcon,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -16,6 +27,17 @@ export const categoryIcons = {
 	Popcorn,
 	CircleDollarSign,
 	Ellipsis,
+	GraduationCap,
+	Users,
+	Heart,
+	Banknote,
+	Wallet,
+	UserGroup,
+	ChartNoAxesColumn,
+	Gift,
+	Coffee,
+	CreditCard,
+	Handbag,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;

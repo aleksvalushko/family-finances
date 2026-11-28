@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-export function TransactionsRealtime({ familyId }: { familyId: string }) {
+export function FamilyRealtime({ familyId }: { familyId: string }) {
 	const router = useRouter();
 
 	useEffect(() => {
@@ -35,6 +35,16 @@ export function TransactionsRealtime({ familyId }: { familyId: string }) {
 					() => {
 						router.refresh();
 					}
+				)
+				.on(
+					'postgres_changes',
+					{
+						event: '*',
+						schema: 'public',
+						table: 'categories',
+						filter: `family_id=eq.${familyId}`,
+					},
+					() => router.refresh()
 				)
 				.subscribe();
 		})();

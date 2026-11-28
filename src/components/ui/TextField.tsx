@@ -6,13 +6,24 @@ type TextFieldProps = ComponentProps<'input'> & {
 	error?: string;
 	hint?: string;
 	icon?: ReactNode;
+	charactersCounter?: number[];
 };
 
-const TextField = ({ label, error, hint, id, icon, className, ...props }: TextFieldProps) => {
+const TextField = ({
+	label,
+	error,
+	hint,
+	id,
+	icon,
+	charactersCounter,
+	className,
+	...props
+}: TextFieldProps) => {
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const messageId = `${inputId}-message`;
 	const message = error ?? hint;
+	const [entered, all] = charactersCounter ?? [];
 
 	return (
 		<div className='flex w-full flex-col'>
@@ -29,6 +40,9 @@ const TextField = ({ label, error, hint, id, icon, className, ...props }: TextFi
 					className={`${icon ? 'pr-10' : ''} ${className ?? ''}`}
 					{...props}
 				/>
+				{charactersCounter?.length ? (
+					<div className='absolute top-5 right-3 text-[8px] text-[#536276]'>{`${entered}/${all}`}</div>
+				) : null}
 				{icon ? (
 					<div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center'>{icon}</div>
 				) : null}

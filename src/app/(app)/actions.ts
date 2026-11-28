@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { TRANSACTION_OPTION_TYPE, TRANSACTION_TYPE } from '@/types';
 import { TRANSACTION_DRAFT } from '@/context/TransactionDrawerContext';
+import { CategoryIconName } from '@/lib/category-icons';
 
 export async function getCategories() {
 	const supabase = await createClient();
@@ -29,6 +30,35 @@ export async function getCategories() {
 	if (!categories?.length) return [];
 
 	return categories;
+}
+
+export async function createCategory(input: { name: string; icon: CategoryIconName }) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { error } = await supabase.from('categories').insert({
+		family_id: profile.family_id,
+		name: input?.name?.trim() === '' ? null : input?.name?.trim(),
+		icon: input?.icon || null,
+	});
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/');
+	revalidatePath('/activity');
+	return {};
 }
 
 export async function getTransactions(limit?: number) {

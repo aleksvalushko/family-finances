@@ -74,7 +74,7 @@ export function Transaction({
 					<span className='ml-[7px] text-[22px] text-[#718095]'>{CURRENCY}</span>
 				</div>
 			</div>
-			<div className='grid grid-cols-6 gap-4'>
+			<div className='grid grid-cols-6 gap-2'>
 				{categories.map((item) => {
 					const active = item.id === categoryId;
 

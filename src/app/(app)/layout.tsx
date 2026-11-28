@@ -8,7 +8,7 @@ import { TransactionDrawerProvider } from '@/context/TransactionDrawerContext';
 import { PendingProvider } from '@/context/PendingContext';
 import { AppShell } from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/server';
-import { TransactionsRealtime } from '@/components/TransactionsRealtime';
+import { FamilyRealtime } from '@/components/FamilyRealtime';
 import { OptimisticTransactionsProvider } from '@/context/OptimisticTransactionsContext';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 						<Suspense fallback={null}>
 							<RealtimeSlot />
 						</Suspense>
-						<div className='flex flex-1 flex-col'>{children}</div>
+						<div className='flex min-h-0 flex-1 flex-col'>{children}</div>
 						<Suspense fallback={null}>
 							<AppMenu />
 						</Suspense>
@@ -49,7 +49,7 @@ async function RealtimeSlot() {
 
 	if (!profile?.family_id) return null;
 
-	return <TransactionsRealtime familyId={profile.family_id} />;
+	return <FamilyRealtime familyId={profile.family_id} />;
 }
 
 async function AppMenu() {
