@@ -4,7 +4,7 @@
 	"private": true,
 	"scripts": {
 		"dev": "next dev",
-		"build": "next build",
+		"build": "next build && serwist build",
 		"start": "next start",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
@@ -28,14 +28,19 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@serwist/cli": "^9.6.0",
+		"@serwist/next": "^9.6.0",
 		"@tailwindcss/turbopack": "^4",
 		"@types/node": "^20",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
+		"concurrently": "^10.0.7",
+		"esbuild": "^0.28.2",
 		"eslint": "^9",
 		"eslint-config-next": "16.4.2",
 		"eslint-config-prettier": "^10.1.8",
 		"prettier-plugin-tailwindcss": "^0.8.1",
+		"serwist": "^9.6.0",
 		"tailwindcss": "^4",
 		"typescript": "^5"
 	}

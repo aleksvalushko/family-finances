@@ -1,12 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export const config = {
-	matcher: [
-		'/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)',
-	],
-};
-
 export async function updateSession(request: NextRequest) {
 	let supabaseResponse = NextResponse.next({ request });
 	let pendingCookies: {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Nunito } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
+import { SerwistProvider } from '@serwist/next/react';
 
 const nunito = Nunito({
 	subsets: ['latin', 'cyrillic'],
@@ -46,7 +47,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				nunito.className,
 				'font-sans'
 			)}>
-			<body className='flex min-h-full flex-col'>{children}</body>
+			<body className='flex min-h-full flex-col'>
+				<SerwistProvider swUrl='/sw.js' disable={process.env.NODE_ENV === 'development'}>
+					{children}
+				</SerwistProvider>
+			</body>
 		</html>
 	);
 }
