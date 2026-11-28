@@ -26,7 +26,7 @@ export function BottomNav() {
 						<li key={href} className='flex-1'>
 							<Link
 								href={href}
-								className={`flex flex-col items-center gap-1 py-3 text-[10px] ${active ? 'text-button' : 'text-label'}`}>
+								className={`flex min-h-11 flex-col items-center gap-1 py-3 text-[10px] ${active ? 'text-button' : 'text-label'}`}>
 								<Icon className='size-5' />
 								{label}
 							</Link>

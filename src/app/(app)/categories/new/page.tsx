@@ -23,7 +23,7 @@ export default function NewCategory() {
 				const response = await createCategory({ name: categoryName, icon: selectedIcon });
 				if (response) router.back();
 			}}
-			className='flex h-[calc(100dvh-27px)] flex-col overflow-hidden px-4 pb-5'>
+			className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
 			<div className='flex min-h-0 flex-1 flex-col'>
 				<header className='flex shrink-0 flex-row items-end justify-between'>
 					<Button

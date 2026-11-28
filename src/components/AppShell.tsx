@@ -8,7 +8,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 	const withNav = !pathname.startsWith('/categories');
 
 	return (
-		<div className={`flex min-h-full flex-1 flex-col pt-[27px] ${withNav ? 'pb-20' : ''}`}>
+		<div
+			className={
+				withNav
+					? 'flex min-h-full flex-1 flex-col pt-[max(27px,env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))]'
+					: 'flex h-dvh flex-col overflow-hidden pt-[max(27px,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+			}>
 			{children}
 		</div>
 	);

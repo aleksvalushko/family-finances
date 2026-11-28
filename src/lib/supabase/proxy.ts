@@ -1,6 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+export const config = {
+	matcher: [
+		'/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)',
+	],
+};
+
 export async function updateSession(request: NextRequest) {
 	let supabaseResponse = NextResponse.next({ request });
 	let pendingCookies: {
@@ -38,7 +44,13 @@ export async function updateSession(request: NextRequest) {
 	const path = request.nextUrl.pathname;
 	const isAuthPage = path.startsWith('/login') || path.startsWith('/register');
 
-	if (!user && !isAuthPage) {
+	const isPublicPath =
+		isAuthPage ||
+		path === '/manifest.webmanifest' ||
+		path === '/sw.js' ||
+		path.startsWith('/icons/');
+
+	if (!user && !isPublicPath) {
 		const url = request.nextUrl.clone();
 		url.pathname = '/login';
 		const redirectResponse = NextResponse.redirect(url);
