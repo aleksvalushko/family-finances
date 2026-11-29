@@ -22,11 +22,12 @@ export function BottomNav() {
 				<ul className='flex h-14'>
 					{items.map(({ href, label, icon: Icon }) => {
 						const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+
 						return (
 							<li key={href} className='flex-1'>
 								<Link
 									href={href}
-									className={`flex h-full flex-col items-center justify-center gap-0.5 leading-none text-[10px] ${
+									className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none ${
 										active ? 'text-button' : 'text-label'
 									}`}>
 									<Icon className='size-5 shrink-0' />
@@ -37,7 +38,11 @@ export function BottomNav() {
 					})}
 				</ul>
 			</div>
-			<div className='bg-background h-[max(10px,env(safe-area-inset-bottom))]' />
+
+			<div
+				className='bg-background'
+				style={{ height: 'max(34px, env(safe-area-inset-bottom, 0px))' }}
+			/>
 		</nav>
 	);
 }

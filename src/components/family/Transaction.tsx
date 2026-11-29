@@ -83,10 +83,10 @@ export function Transaction({
 							key={item.name}
 							type='button'
 							onClick={() => setCategoryIdAction(item.id)}
-							className={`flex h-[61px] flex-col bg-transparent p-[2px] shadow-none ${active ? 'text-button' : 'text-[#66768b]'}`}>
+							className={`flex h-[65px] flex-col bg-transparent p-[2px] shadow-none ${active ? 'text-button' : 'text-[#66768b]'}`}>
 							<span
-								className={`flex h-[34px] w-[34px] items-center justify-center rounded-[12px] border ${active ? 'border-button bg-button/10' : 'border-input-border'}`}>
-								<CategoryIcon name={item.icon} className='size-4' />
+								className={`flex h-[45px] w-[45px] items-center justify-center rounded-[12px] border ${active ? 'border-button bg-button/10' : 'border-input-border'}`}>
+								<CategoryIcon name={item.icon} className='size-5' />
 							</span>
 							<span className='text-[7px]'>{item.name}</span>
 						</Button>

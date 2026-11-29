@@ -8,17 +8,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 	const withNav = !pathname.startsWith('/categories');
 
 	return (
-		<div
-			className={
-				withNav
-					? 'flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[calc(3.5rem+max(20px,env(safe-area-inset-bottom)))]'
-					: 'flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]'
-			}>
+		<div className='bg-background flex h-dvh flex-col overflow-hidden'>
 			<div
 				aria-hidden
-				className='bg-background pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)]'
+				className='bg-background shrink-0'
+				style={{
+					height: 'max(47px, env(safe-area-inset-top, 0px))',
+				}}
 			/>
-			{children}
+
+			<div
+				className={
+					withNav
+						? 'flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(3.5rem+max(34px,env(safe-area-inset-bottom,0px)))]'
+						: 'flex min-h-0 flex-1 flex-col overflow-hidden pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]'
+				}>
+				{children}
+			</div>
 		</div>
 	);
 }
