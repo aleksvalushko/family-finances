@@ -38,11 +38,7 @@ export function BottomNav() {
 					})}
 				</ul>
 			</div>
-
-			<div
-				className='bg-background'
-				style={{ height: 'max(34px, env(safe-area-inset-bottom, 0px))' }}
-			/>
+			<div className='bg-background h-[34px]' />
 		</nav>
 	);
 }

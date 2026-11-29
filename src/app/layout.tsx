@@ -14,7 +14,7 @@ const nunito = Nunito({
 export const viewport: Viewport = {
 	width: 'device-width',
 	initialScale: 1,
-	viewportFit: 'cover',
+	// viewportFit: 'cover' — УДАЛИТЬ совсем
 	themeColor: '#08111e',
 	maximumScale: 1,
 	userScalable: false,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 	appleWebApp: {
 		capable: true,
 		title: 'Финансы',
-		statusBarStyle: 'black-translucent',
+		statusBarStyle: 'black',
 	},
 	icons: {
 		icon: [
