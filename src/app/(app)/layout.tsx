@@ -17,12 +17,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 			<TransactionDrawerProvider>
 				<PendingProvider>
 					<AppShell>
-						<Suspense fallback={null}>
+						<Suspense fallback={'Загрузка...'}>
 							<RealtimeSlot />
 						</Suspense>
+
 						<div className='flex min-h-0 flex-1 flex-col'>{children}</div>
-						<Suspense fallback={null}>
-							<AppMenu />
+
+						<BottomNav />
+
+						<Suspense fallback={'Загрузка...'}>
+							<CategoriesSlot />
 						</Suspense>
 					</AppShell>
 				</PendingProvider>
@@ -52,14 +56,13 @@ async function RealtimeSlot() {
 	return <FamilyRealtime familyId={profile.family_id} />;
 }
 
-async function AppMenu() {
+async function CategoriesSlot() {
 	await connection();
 	const categories = await getCategories();
 
 	return (
 		<CategoriesProvider categories={categories}>
 			<AddButton />
-			<BottomNav />
 		</CategoriesProvider>
 	);
 }

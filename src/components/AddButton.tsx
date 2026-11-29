@@ -32,9 +32,9 @@ export function AddButton() {
 				<Plus className='size-5' />
 			</Drawer.Trigger>
 			<Drawer.Portal>
-				<Drawer.Backdrop className='fixed inset-0 bg-black/60' />
+				<Drawer.Backdrop className='fixed inset-0 bg-black/60 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0' />
 				<Drawer.Viewport className='fixed inset-0 z-2 flex items-end'>
-					<Drawer.Popup className='bg-drawer-background w-full rounded-t-3xl p-4'>
+					<Drawer.Popup className='bg-drawer-background w-full [transform:translateY(var(--drawer-swipe-movement-y))] rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full'>
 						<Drawer.Title>
 							<div className='flex items-center justify-between'>
 								<div>

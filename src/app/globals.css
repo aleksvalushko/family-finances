@@ -253,6 +253,11 @@
 	}
 }
 
+html {
+	height: 100%;
+	background-color: var(--background);
+}
+
 body {
 	font-weight: 500;
 	background:
@@ -305,9 +310,11 @@ body {
 	* {
 		@apply border-border outline-ring/50;
 	}
+
 	body {
 		@apply bg-background text-foreground;
 	}
+
 	html {
 		@apply font-sans;
 	}

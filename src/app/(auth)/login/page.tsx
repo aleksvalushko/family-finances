@@ -32,7 +32,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
 
 				<TextField label='Пароль' name='password' placeholder='Пароль' type='password' />
 
-				<Suspense fallback={null}>
+				<Suspense fallback={'Загрузка...'}>
 					<AuthError searchParams={searchParams} />
 				</Suspense>
 
