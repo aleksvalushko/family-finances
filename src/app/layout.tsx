@@ -16,7 +16,10 @@ export const viewport: Viewport = {
 	initialScale: 1,
 	viewportFit: 'cover',
 	themeColor: '#08111e',
+	maximumScale: 1,
+	userScalable: false,
 };
+
 export const metadata: Metadata = {
 	title: 'Семейные финансы',
 	description: 'Семейный учёт доходов и расходов',

@@ -110,7 +110,7 @@
 	}
 
 	.auth-form-wrapper {
-		@apply flex min-h-0 flex-1 w-full flex-col items-center justify-between;
+		@apply flex min-h-0 w-full flex-1 flex-col items-center justify-between;
 	}
 
 	.auth-form {
@@ -261,7 +261,7 @@ html {
 body {
 	font-weight: 500;
 	background:
-		radial-gradient(circle at 85% 12%, #2dd4bf1f, transparent 27%),
+		radial-gradient(circle at 85% 24%, #2dd4bf1a, transparent 24%),
 		radial-gradient(circle at -10% 95%, #48619a21, transparent 28%), var(--background);
 }
 
