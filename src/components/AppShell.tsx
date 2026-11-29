@@ -12,9 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 			<div
 				aria-hidden
 				className='bg-background shrink-0'
-				style={{
-					height: 'max(47px, env(safe-area-inset-top, 0px))',
-				}}
+				style={{ height: 'env(safe-area-inset-top, 0px)' }}
 			/>
 
 			<div
