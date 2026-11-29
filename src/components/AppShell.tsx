@@ -11,8 +11,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 		<div
 			className={
 				withNav
-					? 'flex h-dvh flex-col overflow-hidden pt-[max(27px,env(safe-area-inset-top))] pb-[calc(2.75rem+env(safe-area-inset-bottom))]'
-					: 'flex h-dvh flex-col overflow-hidden pt-[max(27px,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+					? 'flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[calc(3.5rem+env(safe-area-inset-bottom))]'
+					: 'flex h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]'
 			}>
 			{children}
 		</div>

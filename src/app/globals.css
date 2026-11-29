@@ -171,6 +171,7 @@
 			inset 0 1px #ffffff0d;
 		display: flex;
 		flex-direction: column;
+		flex-shrink: 0;
 	}
 
 	.meta-dot {
