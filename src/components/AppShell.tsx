@@ -11,8 +11,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 		<div className='bg-background flex h-dvh flex-col overflow-hidden'>
 			<div
 				aria-hidden
-				className='bg-background shrink-0'
 				style={{ height: 'env(safe-area-inset-top, 0px)' }}
+				className='bg-background shrink-0'
 			/>
 
 			<div
