@@ -18,7 +18,7 @@ async function HomeContent() {
 
 export default function Page() {
 	return (
-		<Suspense fallback={'Загрузка...'}>
+		<Suspense fallback={null}>
 			<HomeContent />
 		</Suspense>
 	);

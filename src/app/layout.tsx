@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 	appleWebApp: {
 		capable: true,
 		title: 'Финансы',
-		statusBarStyle: 'default',
+		statusBarStyle: 'black',
 	},
 	icons: {
 		icon: [

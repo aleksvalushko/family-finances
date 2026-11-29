@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 			<TransactionDrawerProvider>
 				<PendingProvider>
 					<AppShell>
-						<Suspense fallback={'Загрузка...'}>
+						<Suspense fallback={null}>
 							<RealtimeSlot />
 						</Suspense>
 
@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
 						<BottomNav />
 
-						<Suspense fallback={'Загрузка...'}>
+						<Suspense fallback={null}>
 							<CategoriesSlot />
 						</Suspense>
 					</AppShell>

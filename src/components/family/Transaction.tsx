@@ -126,7 +126,7 @@ export function Transaction({
 					<Button
 						key={key}
 						type='button'
-						className='h-[38px] rounded-[10px] bg-transparent text-[18px] text-[#d9e0e9] shadow-none'
+						className='h-[38px] rounded-[10px] bg-transparent text-[22px] text-[#d9e0e9] shadow-none'
 						onClick={() => press(key)}>
 						{key === 'back' ? '⌫' : key}
 					</Button>
