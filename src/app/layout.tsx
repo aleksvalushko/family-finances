@@ -14,7 +14,6 @@ const nunito = Nunito({
 export const viewport: Viewport = {
 	width: 'device-width',
 	initialScale: 1,
-	viewportFit: 'cover',
 	themeColor: '#08111e',
 	maximumScale: 1,
 	userScalable: false,
