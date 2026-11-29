@@ -37,7 +37,7 @@ export function BottomNav() {
 					})}
 				</ul>
 			</div>
-			<div className='bg-background h-[env(safe-area-inset-bottom)]' />
+			<div className='bg-background h-[max(20px,env(safe-area-inset-bottom))]' />
 		</nav>
 	);
 }
