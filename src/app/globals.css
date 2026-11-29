@@ -265,6 +265,11 @@ body {
 		radial-gradient(circle at -10% 95%, #48619a21, transparent 28%), var(--background);
 }
 
+html,
+body {
+	overscroll-behavior-y: none;
+}
+
 .dark {
 	--background: #08111e;
 	--foreground: oklch(0.985 0 0);

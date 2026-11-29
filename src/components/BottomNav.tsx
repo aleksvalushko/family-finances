@@ -17,9 +17,9 @@ export function BottomNav() {
 	if (pathname.startsWith('/categories')) return null;
 
 	return (
-		<nav className='fixed inset-x-0 bottom-0 z-30'>
+		<nav className='fixed inset-x-0 bottom-0 z-20'>
 			<div className='bg-background border-t border-white/10'>
-				<ul className='flex h-11'>
+				<ul className='translate-y-[1px]/[2px] flex h-11'>
 					{items.map(({ href, label, icon: Icon }) => {
 						const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
 
