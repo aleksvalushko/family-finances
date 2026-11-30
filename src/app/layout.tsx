@@ -14,7 +14,7 @@ const nunito = Nunito({
 export const viewport: Viewport = {
 	width: 'device-width',
 	initialScale: 1,
-	// viewportFit: 'cover' — УДАЛИТЬ совсем
+	viewportFit: 'cover',
 	themeColor: '#08111e',
 	maximumScale: 1,
 	userScalable: false,
@@ -51,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				'font-sans'
 			)}>
 			<body className='flex min-h-full flex-col'>
+				<div className='ios-status-fill' aria-hidden='true' />
 				<SerwistProvider swUrl='/sw.js' disable={process.env.NODE_ENV === 'development'}>
 					{children}
 				</SerwistProvider>

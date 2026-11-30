@@ -171,7 +171,6 @@
 			inset 0 1px #ffffff0d;
 		display: flex;
 		flex-direction: column;
-		flex-shrink: 0;
 	}
 
 	.meta-dot {
@@ -259,23 +258,34 @@ html {
 	background-color: var(--background);
 }
 
-/*body {*/
-/*	font-weight: 500;*/
-/*	background:*/
-/*		radial-gradient(circle at 85% 24%, #2dd4bf1a, transparent 24%),*/
-/*		radial-gradient(circle at -10% 95%, #48619a21, transparent 28%), var(--background);*/
-/*}*/
-
 body {
 	font-weight: 500;
 	background:
-			radial-gradient(circle at -10% 95%, #48619a21, transparent 28%),
-			var(--background);
+		radial-gradient(circle at 85% 24%, #2dd4bf1a, transparent 24%),
+		radial-gradient(circle at -10% 95%, #48619a21, transparent 28%), var(--background);
 }
+
+/*body {*/
+/*	font-weight: 500;*/
+/*	background:*/
+/*			radial-gradient(circle at -10% 95%, #48619a21, transparent 28%),*/
+/*			var(--background);*/
+/*}*/
 
 html,
 body {
 	overscroll-behavior-y: none;
+}
+
+.ios-status-fill {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: max(env(safe-area-inset-top, 0px), 12px);
+	background-color: #08111e;
+	z-index: 30;
+	pointer-events: none;
 }
 
 .dark {

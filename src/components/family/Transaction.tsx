@@ -1,5 +1,5 @@
 import Button from '@/components/ui/Button';
-import { Check, ChevronRight, Plus, X } from 'lucide-react';
+import { Check, ChevronRight, Delete, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
@@ -88,7 +88,7 @@ export function Transaction({
 								className={`flex h-[45px] w-[45px] items-center justify-center rounded-[12px] border ${active ? 'border-button bg-button/10' : 'border-input-border'}`}>
 								<CategoryIcon name={item.icon} className='size-5' />
 							</span>
-							<span className='text-[7px]'>{item.name}</span>
+							<span className='text-[8px]'>{item.name}</span>
 						</Button>
 					);
 				})}
@@ -101,7 +101,7 @@ export function Transaction({
 					<span className='border-button/20 text-button flex h-[25px] w-[25px] items-center justify-center rounded-[8px] border border-dashed'>
 						<Plus className='size-3' />
 					</span>
-					<span>Создать свою категорию</span>
+					<span className='text-[10px]'>Создать свою категорию</span>
 				</div>
 				<ChevronRight className='size-4' />
 			</Link>
@@ -128,7 +128,7 @@ export function Transaction({
 						type='button'
 						className='h-[38px] rounded-[10px] bg-transparent text-[22px] text-[#d9e0e9] shadow-none'
 						onClick={() => press(key)}>
-						{key === 'back' ? '⌫' : key}
+						{key === 'back' ? <Delete className='size-7' /> : key}
 					</Button>
 				))}
 			</div>
