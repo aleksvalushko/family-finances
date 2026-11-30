@@ -25,7 +25,7 @@ export function AddButton() {
 				render={
 					<Button
 						aria-label='Добавить'
-						className='ring-background fixed right-[45%] bottom-[calc(3.5rem+28px)] z-30 h-[48px] w-[48px] rounded-full p-0 shadow-[0_8px_24px_#2dd4bf47] ring-[5px]'
+						className='ring-background fixed right-[45%] bottom-[calc(3.5rem+28px)] z-30 h-[48px] w-[48px] rounded-full p-0 shadow-[0_8px_24px_#2dd4bf47] ring-[5px] outline-none'
 						onClick={openCreate}
 					/>
 				}>
@@ -34,7 +34,7 @@ export function AddButton() {
 			<Drawer.Portal>
 				<Drawer.Backdrop className='fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0' />
 				<Drawer.Viewport className='fixed inset-0 z-50 flex items-end'>
-					<Drawer.Popup className='bg-drawer-background w-full [transform:translateY(var(--drawer-swipe-movement-y))] rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full'>
+					<Drawer.Popup className='bg-drawer-background w-full [transform:translateY(var(--drawer-swipe-movement-y))] rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full'>
 						<Drawer.Title>
 							<div className='flex items-center justify-between'>
 								<div>
