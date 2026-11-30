@@ -25,7 +25,7 @@ export function AddButton() {
 				render={
 					<Button
 						aria-label='Добавить'
-						className='ring-background fixed right-[45%] bottom-[calc(3.5rem+34px)] z-30 h-[48px] w-[48px] rounded-full p-0 shadow-[0_8px_24px_#2dd4bf47] ring-[5px]'
+						className='ring-background fixed right-[45%] bottom-[calc(3.5rem+28px)] z-30 h-[48px] w-[48px] rounded-full p-0 shadow-[0_8px_24px_#2dd4bf47] ring-[5px]'
 						onClick={openCreate}
 					/>
 				}>
