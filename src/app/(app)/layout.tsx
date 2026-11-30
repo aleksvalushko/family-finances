@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 							<RealtimeSlot />
 						</Suspense>
 
-						<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-5'>
+						<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
 							{children}
 						</div>
 
