@@ -24,14 +24,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 								<RealtimeSlot />
 							</Suspense>
 
-							<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
-								{children}
-							</div>
-
-							<BottomNav />
-
 							<Suspense fallback={null}>
-								<CategoriesSlot />
+								<CategoriesSlot>
+									<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
+										{children}
+									</div>
+
+									<BottomNav />
+								</CategoriesSlot>
 							</Suspense>
 						</AppShell>
 					</PendingProvider>
@@ -62,12 +62,13 @@ async function RealtimeSlot() {
 	return <FamilyRealtime familyId={profile.family_id} />;
 }
 
-async function CategoriesSlot() {
+async function CategoriesSlot({ children }: { children: ReactNode }) {
 	await connection();
 	const categories = await getCategories();
 
 	return (
 		<CategoriesProvider categories={categories}>
+			{children}
 			<AddButton />
 			<PeriodButton />
 		</CategoriesProvider>

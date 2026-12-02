@@ -71,7 +71,7 @@ async function HomeContent() {
 				</div>
 				<Link
 					href='/activity'
-					className='text-button flex w-fit flex-row items-center bg-transparent pb-2 shadow-none'>
+					className='text-button flex w-fit flex-row items-center bg-transparent pb-1 shadow-none'>
 					Все <ChevronRight className='size-4' />
 				</Link>
 			</div>

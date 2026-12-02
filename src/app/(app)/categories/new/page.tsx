@@ -7,6 +7,9 @@ import TextField from '@/components/ui/TextField';
 import { useState } from 'react';
 import { CategoryIcon, CategoryIconName, categoryIcons } from '@/lib/category-icons';
 import { createCategory } from '../../actions';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import { EXPENSE, INCOME } from '@/constants';
+import { TRANSACTION_OPTION_TYPE } from '@/types';
 
 const MAX_CHARACTERS = 20;
 
@@ -15,12 +18,17 @@ export default function NewCategory() {
 	const [categoryName, setCategoryName] = useState('');
 	const [error, setError] = useState('');
 	const [selectedIcon, setSelectedIcon] = useState<CategoryIconName>('Groceries');
+	const [categoryType, setCategoryType] = useState<TRANSACTION_OPTION_TYPE>(EXPENSE);
 
 	return (
 		<form
 			onSubmit={async (event) => {
 				event.preventDefault();
-				const response = await createCategory({ name: categoryName, icon: selectedIcon });
+				const response = await createCategory({
+					name: categoryName,
+					icon: selectedIcon,
+					type: categoryType,
+				});
 				if (response) router.back();
 			}}
 			className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
@@ -64,6 +72,14 @@ export default function NewCategory() {
 						charactersCounter={[categoryName.length, MAX_CHARACTERS]}
 					/>
 				</div>
+				<Tabs
+					value={categoryType}
+					onValueChange={(value) => setCategoryType(value as TRANSACTION_OPTION_TYPE)}>
+					<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
+						<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
+						<TabsTrigger value={INCOME}>Доход</TabsTrigger>
+					</TabsList>
+				</Tabs>
 				<div className='m-[24px_2px_11px] flex shrink-0 flex-row items-end justify-between'>
 					<div>
 						<p className='eyebrow'>Иконка</p>

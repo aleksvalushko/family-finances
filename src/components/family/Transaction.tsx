@@ -1,13 +1,12 @@
 import Button from '@/components/ui/Button';
-import { Check, ChevronRight, Delete, Plus, X } from 'lucide-react';
+import { Check, Delete, X } from 'lucide-react';
 import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
 import { useCategories } from '@/context/CategoriesContext';
 import { CategoryIcon } from '@/lib/category-icons';
-import Link from 'next/link';
-import { useTransactionDrawer } from '@/context/TransactionDrawerContext';
 import { CURRENCY } from '@/lib/money';
+import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -33,7 +32,6 @@ export function Transaction({
 	initialRaw,
 }: PROPS) {
 	const categories = useCategories();
-	const { close } = useTransactionDrawer();
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
 
@@ -93,18 +91,7 @@ export function Transaction({
 					);
 				})}
 			</div>
-			<Link
-				href='/categories/new'
-				onClick={close}
-				className='mt-4 flex items-center justify-between gap-[7px] text-[9px] text-[#66768b]'>
-				<div className='flex items-center gap-x-2'>
-					<span className='border-button/20 text-button flex h-[25px] w-[25px] items-center justify-center rounded-[8px] border border-dashed'>
-						<Plus className='size-3' />
-					</span>
-					<span className='text-[10px]'>Создать свою категорию</span>
-				</div>
-				<ChevronRight className='size-4' />
-			</Link>
+			<AddNewCategoryButton />
 			<div className='mt-[14px]'>
 				<TextField
 					label='Заметка'
