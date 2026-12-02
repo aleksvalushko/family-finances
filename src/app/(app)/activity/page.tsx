@@ -8,6 +8,7 @@ import { mapTransactions } from '@/lib/transactions';
 import { ActivityList } from '@/components/activity/ActivityList';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { PeriodHeader } from '@/components/activity/PeriodHeader';
+import { ActivityFallback } from '@/app/(app)/activity/ActivityFallback';
 
 async function ActivityContent({
 	searchParams,
@@ -73,7 +74,7 @@ export default function Page({
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<ActivityFallback />}>
 			<ActivityContent searchParams={searchParams} />
 		</Suspense>
 	);

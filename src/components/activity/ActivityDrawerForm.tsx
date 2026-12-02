@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { DAY, MONTH, YEAR } from '@/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { parsePeriod, PERIOD, PERIOD_MODE, periodHref, periodLabel, snap } from '@/lib/period';
@@ -10,6 +10,7 @@ import { Check } from 'lucide-react';
 import { PeriodDayPicker } from '@/components/activity/PeriodDayPicker';
 import { PeriodMonthPicker } from '@/components/activity/PeriodMonthPicker';
 import { PeriodYearPicker } from '@/components/activity/PeriodYearPicker';
+import ButtonLoader from '@/components/ui/ButtonLoader';
 
 export function ActivityDrawerForm({ closeAction }: { closeAction: () => void }) {
 	const searchParams = useSearchParams();
@@ -18,12 +19,15 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 		date: searchParams.get('date') ?? undefined,
 	});
 	const router = useRouter();
+	const [isPending, startTransition] = useTransition();
 
 	const [draft, setDraft] = useState<PERIOD>(periodFromUrl);
 
 	async function choosePeriod() {
-		router.replace(periodHref(draft), { scroll: false });
-		closeAction();
+		startTransition(() => {
+			router.replace(periodHref(draft), { scroll: false });
+			closeAction();
+		});
 	}
 
 	return (
@@ -54,8 +58,14 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 					<span className='text-[9px] font-bold tracking-[.12em] text-[#5d6c80]'>Выбрано</span>
 					<span className='text-[12px]'>{periodLabel(draft).title}</span>
 				</div>
-				<Button type='button' className='w-[60%]' onClick={choosePeriod}>
-					Применить <Check className='size-4' />
+				<Button type='button' className='w-[60%]' disabled={isPending} onClick={choosePeriod}>
+					{isPending ? (
+						<ButtonLoader />
+					) : (
+						<>
+							Применить <Check className='size-4' />
+						</>
+					)}
 				</Button>
 			</div>
 		</div>
