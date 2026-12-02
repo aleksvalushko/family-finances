@@ -15,3 +15,17 @@ export type TRANSACTION_TYPE = {
 	categories: { icon: string; name: string } | null;
 	categoryId: string | null;
 };
+
+export type TRANSACTION_FROM_DB = Omit<TRANSACTION_TYPE, 'categoryId' | 'categories'> & {
+	category_id: string | null;
+	categories: { icon: string; name: string }[] | null;
+};
+
+export type GROUPED_TRANSACTION_ITEM = {
+	key: string;
+	title: string;
+	total: number;
+	items: TRANSACTION_TYPE[];
+};
+
+export type GROUPED_TRANSACTIONS = GROUPED_TRANSACTION_ITEM[];

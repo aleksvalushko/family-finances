@@ -10,28 +10,32 @@ import { AppShell } from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/server';
 import { FamilyRealtime } from '@/components/FamilyRealtime';
 import { OptimisticTransactionsProvider } from '@/context/OptimisticTransactionsContext';
+import { PeriodDrawerProvider } from '@/context/PeriodDrawerContext';
+import { PeriodButton } from '@/components/PeriodButton';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
 		<OptimisticTransactionsProvider>
 			<TransactionDrawerProvider>
-				<PendingProvider>
-					<AppShell>
-						<Suspense fallback={null}>
-							<RealtimeSlot />
-						</Suspense>
+				<PeriodDrawerProvider>
+					<PendingProvider>
+						<AppShell>
+							<Suspense fallback={null}>
+								<RealtimeSlot />
+							</Suspense>
 
-						<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
-							{children}
-						</div>
+							<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
+								{children}
+							</div>
 
-						<BottomNav />
+							<BottomNav />
 
-						<Suspense fallback={null}>
-							<CategoriesSlot />
-						</Suspense>
-					</AppShell>
-				</PendingProvider>
+							<Suspense fallback={null}>
+								<CategoriesSlot />
+							</Suspense>
+						</AppShell>
+					</PendingProvider>
+				</PeriodDrawerProvider>
 			</TransactionDrawerProvider>
 		</OptimisticTransactionsProvider>
 	);
@@ -65,6 +69,7 @@ async function CategoriesSlot() {
 	return (
 		<CategoriesProvider categories={categories}>
 			<AddButton />
+			<PeriodButton />
 		</CategoriesProvider>
 	);
 }

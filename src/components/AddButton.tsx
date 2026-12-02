@@ -38,8 +38,12 @@ export function AddButton() {
 						<Drawer.Title>
 							<div className='flex items-center justify-between'>
 								<div>
-									<p className='eyebrow items-start'>Новая операция</p>
-									<h2 className='text-[22px] font-normal tracking-[-.04em]'>Добавить транзакцию</h2>
+									<p className='eyebrow items-start'>
+										{draft?.id ? 'Редактирование операции' : 'Новая операция'}
+									</p>
+									<h2 className='text-[22px] font-normal tracking-[-.04em]'>
+										{draft?.id ? 'Редактировать транзакцию' : 'Добавить транзакцию'}
+									</h2>
 								</div>
 								<Drawer.Close
 									render={

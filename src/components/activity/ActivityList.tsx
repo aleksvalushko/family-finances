@@ -1,0 +1,43 @@
+'use client';
+
+import { GROUPED_TRANSACTIONS } from '@/types';
+import { CURRENCY, formatMoney, formatMoneyNumber } from '@/lib/money';
+import { TransactionRow } from '@/components/family/TransactionRow';
+import { periodLabel } from '@/lib/period';
+
+type PROPS = {
+	transactions: GROUPED_TRANSACTIONS;
+};
+
+export function ActivityList({ transactions }: PROPS) {
+	return (
+		<ul className='flex flex-col gap-4'>
+			{transactions.length ? (
+				<>
+					{transactions.map((transaction) => (
+						<li key={transaction.key}>
+							<div className='flex flex-row justify-between text-[13px] text-[#7c8a9f]'>
+								<span>{periodLabel({ date: transaction.key, mode: 'day' })?.title}</span>
+								<span className='text-[11px]'>
+									{transaction.total > 0
+										? `+${formatMoneyNumber(transaction.total)}`
+										: formatMoneyNumber(transaction.total)}
+									<span className='ml-1'>{CURRENCY}</span>
+								</span>
+							</div>
+							<ul className='create-card mt-1 w-full overflow-hidden p-0 [&>*:last-child_.border-b]:border-b-0'>
+								{transaction.items?.map((item) => (
+									<li key={item.id}>
+										<TransactionRow transaction={item} amount={formatMoney(Number(item.amount))} />
+									</li>
+								))}
+							</ul>
+						</li>
+					))}
+				</>
+			) : (
+				<span>Нет операций</span>
+			)}
+		</ul>
+	);
+}

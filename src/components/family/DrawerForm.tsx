@@ -40,7 +40,7 @@ export function DrawerForm({
 			amount,
 			type,
 			note: noteValue,
-			created_at: new Date().toISOString(), // для новой; для edit см. ниже
+			created_at: new Date().toISOString(),
 			categoryId: categoryId || null,
 			categories: category ? { name: category.name, icon: category.icon } : null,
 		};

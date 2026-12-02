@@ -2,9 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { TRANSACTION_OPTION_TYPE, TRANSACTION_TYPE } from '@/types';
+import { TRANSACTION_OPTION_TYPE } from '@/types';
 import { TRANSACTION_DRAFT } from '@/context/TransactionDrawerContext';
 import { CategoryIconName } from '@/lib/category-icons';
+import { mapTransactions } from '@/lib/transactions';
+import { currentMonth, getRange } from '@/lib/period';
+import { YEAR } from '@/constants';
 
 export async function getCategories() {
 	const supabase = await createClient();
@@ -77,23 +80,49 @@ export async function getTransactions(limit?: number) {
 
 	if (!profile?.family_id) return [];
 
+	const { start, end } = currentMonth();
+
 	const query = supabase
 		.from('transactions')
 		.select('id, amount, type, note, created_at, categories(name, icon), category_id')
 		.eq('family_id', profile.family_id)
+		.gte('created_at', start.toISOString())
+		.lt('created_at', end.toISOString())
 		.order('created_at', { ascending: false });
 
 	const { data: transactions } = await (limit ? query.limit(limit) : query);
 
-	return (transactions ?? []).map((row) => ({
-		id: row.id,
-		amount: row.amount,
-		type: row.type,
-		note: row.note,
-		created_at: row.created_at,
-		categories: (Array.isArray(row.categories) ? row.categories[0] : row.categories) ?? null,
-		categoryId: row.category_id,
-	})) as unknown as TRANSACTION_TYPE[];
+	if (!transactions?.length) return [];
+	return mapTransactions(transactions);
+}
+
+export async function getMonthTransactions(year: number) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return [];
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return [];
+
+	const { start, end } = getRange({ mode: YEAR, date: `01-01-${year}` });
+
+	const { data: rows } = await supabase
+		.from('transactions')
+		.select('amount, type, created_at')
+		.eq('family_id', profile.family_id)
+		.gte('created_at', start.toISOString())
+		.lt('created_at', end.toISOString())
+		.order('created_at', { ascending: false });
+
+	return rows;
 }
 
 export async function createTransaction(input: {

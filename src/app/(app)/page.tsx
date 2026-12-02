@@ -2,11 +2,12 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import Button from '@/components/ui/Button';
 import { ChevronRight } from 'lucide-react';
 import { getTransactions } from '@/app/(app)/actions';
 import { HomeTransactionList } from '@/components/family/HomeTransactionList';
 import { HomeBalanceCard } from '@/components/family/HomeBalanceCard';
+import { currentMonth } from '@/lib/period';
+import Link from 'next/link';
 
 async function HomeContent() {
 	await connection();
@@ -19,10 +20,6 @@ async function HomeContent() {
 
 	if (!user) return null;
 
-	const now = new Date();
-	const start = new Date(now.getFullYear(), now.getMonth(), 1);
-	const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-
 	const { data: profile } = await supabase
 		.from('profiles')
 		.select('family_id')
@@ -31,6 +28,8 @@ async function HomeContent() {
 
 	let income = 0;
 	let expense = 0;
+
+	const { start, end } = currentMonth();
 
 	if (profile?.family_id) {
 		const { data: rows } = await supabase
@@ -51,7 +50,7 @@ async function HomeContent() {
 		month: 'long',
 		year: 'numeric',
 	})
-		.formatToParts(now)
+		.formatToParts(new Date())
 		.filter((part) => part.type === 'month' || part.type === 'year')
 		.map((part) => part.value)
 		.join(' ');
@@ -65,14 +64,16 @@ async function HomeContent() {
 		<main className='flex flex-col items-center justify-start gap-4 px-4'>
 			<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
 			<HomeBalanceCard income={income} expense={expense} serverTransactions={latestTransactions} />
-			<div className='flex w-full items-center justify-between'>
+			<div className='flex w-full items-end justify-between'>
 				<div className='flex flex-col justify-start'>
 					<p className='eyebrow items-start'>{month}</p>
 					<h1 className='text-[19px] tracking-[-.03em]'>Недавняя активность</h1>
 				</div>
-				<Button type='button' className='text-button w-fit bg-transparent shadow-none'>
+				<Link
+					href='/activity'
+					className='text-button flex w-fit flex-row items-center bg-transparent pb-2 shadow-none'>
 					Все <ChevronRight className='size-4' />
-				</Button>
+				</Link>
 			</div>
 			<HomeTransactionList serverTransactions={latestTransactions} />
 		</main>

@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button';
 import { ChevronLeft } from 'lucide-react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { formatMoney } from '@/lib/money';
+import { currentMonth } from '@/lib/period';
 
 async function signOut() {
 	'use server';
@@ -28,9 +29,7 @@ async function HomeContent() {
 
 	if (!user) return null;
 
-	const now = new Date();
-	const start = new Date(now.getFullYear(), now.getMonth(), 1);
-	const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+	const { start, end } = currentMonth();
 
 	const { data: profile } = await supabase
 		.from('profiles')

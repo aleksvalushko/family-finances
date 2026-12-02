@@ -1,16 +1,14 @@
-const numberFormat = new Intl.NumberFormat('be-BY', {
-	minimumFractionDigits: 2,
-	maximumFractionDigits: 2,
-});
-
-/** Всегда одинаково на сервере и в браузере */
-export function formatMoney(amount: number): string {
-	return `${numberFormat.format(amount)} BYN`;
-}
-
-/** Только знак валюты для крупных заголовков, как на главной */
-export const CURRENCY = 'BYN';
+const GROUP = '\u00A0';
 
 export function formatMoneyNumber(amount: number): string {
-	return numberFormat.format(amount);
+	const negative = amount < 0;
+	const [int, frac] = Math.abs(amount).toFixed(2).split('.');
+	const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, GROUP);
+	return `${negative ? '-' : ''}${grouped},${frac}`;
 }
+
+export function formatMoney(amount: number): string {
+	return `${formatMoneyNumber(amount)} BYN`;
+}
+
+export const CURRENCY = 'BYN';
