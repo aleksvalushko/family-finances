@@ -127,3 +127,43 @@ export function currentMonth(): { start: Date; end: Date } {
 	const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 	return { start, end };
 }
+
+export function isFuturePeriod(period: PERIOD, start: Date, now = new Date()): boolean {
+	if (period.mode === DAY) {
+		const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+		return start.getTime() > today.getTime();
+	}
+	if (period.mode === MONTH) {
+		const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+		return start.getTime() > thisMonth.getTime();
+	}
+	return start.getFullYear() > now.getFullYear();
+}
+
+export function periodComparisonCopy(mode: PERIOD['mode']) {
+	if (mode === DAY) {
+		return {
+			future: 'Этот день ещё не наступил',
+			noPrevious: 'Нет расходов в предыдущий день для сравнения',
+			less: 'меньше чем в предыдущий день',
+			more: 'больше чем в предыдущий день',
+			expensesHint: 'в этот день',
+		};
+	}
+	if (mode === YEAR) {
+		return {
+			future: 'Этот год ещё не начался',
+			noPrevious: 'Нет расходов в предыдущем году для сравнения',
+			less: 'меньше чем в предыдущем году',
+			more: 'больше чем в предыдущем году',
+			expensesHint: 'в этом году',
+		};
+	}
+	return {
+		future: 'Этот месяц ещё не начался',
+		noPrevious: 'Нет расходов в предыдущем месяце для сравнения',
+		less: 'меньше чем в предыдущем месяце',
+		more: 'больше чем в предыдущем месяце',
+		expensesHint: 'в этом месяце',
+	};
+}

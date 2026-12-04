@@ -7,7 +7,7 @@ import { Drawer } from '@base-ui/react/drawer';
 import { usePeriodDrawer } from '@/context/PeriodDrawerContext';
 import { ActivityDrawerForm } from '@/components/activity/ActivityDrawerForm';
 
-const visibleOn = ['/activity'];
+const visibleOn = ['/activity', '/budget', '/budget/analytics'];
 
 export function PeriodButton() {
 	const pathname = usePathname();

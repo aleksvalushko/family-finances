@@ -1,16 +1,23 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { ACTIVITY, DAY, MONTH, YEAR } from '@/constants';
+import { ACTIVITY, ANALYTICS, BUDGET, DAY, MONTH, YEAR } from '@/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { parsePeriod, PERIOD, PERIOD_MODE, periodHref, periodLabel, snap } from '@/lib/period';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import { Check } from 'lucide-react';
 import { PeriodDayPicker } from '@/components/activity/PeriodDayPicker';
 import { PeriodMonthPicker } from '@/components/activity/PeriodMonthPicker';
 import { PeriodYearPicker } from '@/components/activity/PeriodYearPicker';
 import ButtonLoader from '@/components/ui/ButtonLoader';
+import { PERIOD_TAB } from '@/types';
+
+function tabFromPath(pathname: string): PERIOD_TAB {
+	if (pathname.startsWith('/budget/analytics')) return ANALYTICS;
+	if (pathname === '/budget') return BUDGET;
+	return ACTIVITY;
+}
 
 export function ActivityDrawerForm({ closeAction }: { closeAction: () => void }) {
 	const searchParams = useSearchParams();
@@ -20,12 +27,15 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 	});
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
+	const pathname = usePathname();
+	const tab = tabFromPath(pathname);
+	const monthOnly = tab === BUDGET;
 
 	const [draft, setDraft] = useState<PERIOD>(periodFromUrl);
 
 	async function choosePeriod() {
 		startTransition(() => {
-			router.replace(periodHref(draft, ACTIVITY), { scroll: false });
+			router.replace(periodHref(draft, tab), { scroll: false });
 			closeAction();
 		});
 	}
@@ -39,9 +49,9 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 					setDraft((prev) => snap({ mode: value as PERIOD_MODE, date: prev.date }));
 				}}>
 				<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
-					<TabsTrigger value={DAY}>День</TabsTrigger>
+					{!monthOnly && <TabsTrigger value={DAY}>День</TabsTrigger>}
 					<TabsTrigger value={MONTH}>Месяц</TabsTrigger>
-					<TabsTrigger value={YEAR}>Год</TabsTrigger>
+					{!monthOnly && <TabsTrigger value={YEAR}>Год</TabsTrigger>}
 				</TabsList>
 				<TabsContent value={DAY}>
 					<PeriodDayPicker draft={draft} onChangeAction={setDraft} />

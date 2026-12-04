@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { getRange, parsePeriod, shift } from '@/lib/period';
+import { getRange, isFuturePeriod, parsePeriod, periodComparisonCopy, shift } from '@/lib/period';
 import { PeriodHeader } from '@/components/activity/PeriodHeader';
 import { getExpenseBreakdown } from '@/app/(app)/actions';
 import { ANALYTICS } from '@/constants';
@@ -22,9 +22,8 @@ async function AnalyticsContent({
 	const previousPeriod = shift(period, -1);
 
 	const { start } = getRange(period);
-	const now = new Date();
-	const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-	const isFutureMonth = start.getTime() > thisMonthStart.getTime();
+	const isFuture = isFuturePeriod(period, start);
+	const copy = periodComparisonCopy(period.mode);
 
 	const transactions = await getExpenseBreakdown(period);
 	const previousMonthTransactions = await getExpenseBreakdown(previousPeriod);
@@ -37,7 +36,7 @@ async function AnalyticsContent({
 	const decreased = diff < 0;
 	const same = diff === 0;
 
-	const hasComparison = !isFutureMonth && previous > 0;
+	const hasComparison = !isFuture && previous > 0;
 	const percent = hasComparison ? (diff / previous) * 100 : null;
 	const percentLabel = percent ? Math.abs(percent).toFixed(1).replace('.', ',') : '';
 
@@ -48,6 +47,8 @@ async function AnalyticsContent({
 	} = await supabase.auth.getUser();
 
 	if (!user) return null;
+
+	const itemsLength = transactions.items.length;
 
 	return (
 		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
@@ -63,12 +64,16 @@ async function AnalyticsContent({
 			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
 				<div className='flex flex-col gap-4 px-3 pb-4'>
 					<div className='chart-card'>
-						{transactions.items.length ? (
-							<ExpenseDonut data={transactions.items} total={transactions.total} />
+						{itemsLength ? (
+							<ExpenseDonut
+								data={transactions.items}
+								total={transactions.total}
+								hint={copy.expensesHint}
+							/>
 						) : (
 							<span>Нет расходов</span>
 						)}
-						{hasComparison && !same && (
+						{hasComparison && !same && !!itemsLength && (
 							<div className='flex items-center gap-2'>
 								<div
 									className={`difference-pill ${increased ? 'bg-[#eb787ad1] text-[#96131a]' : decreased ? 'text-button' : 'text-muted-foreground'}`}>
@@ -80,25 +85,16 @@ async function AnalyticsContent({
 									<span>{percentLabel}%</span>
 								</div>
 								<p className='m-0 text-[11px] text-[#7e8b9d]'>
-									{decreased
-										? 'меньше чем в предыдущем месяце'
-										: increased
-											? 'больше чем в предыдущем месяце'
-											: null}
+									{decreased ? copy.less : increased ? copy.more : null}
 								</p>
 							</div>
 						)}
-						{!isFutureMonth && previous === 0 && current > 0 && (
-							<p className='m-0 text-[11px] text-[#7e8b9d]'>
-								Нет расходов в предыдущем месяце для сравнения
-							</p>
+						{!isFuture && previous === 0 && current > 0 && (
+							<p className='m-0 text-[11px] text-[#7e8b9d]'>{copy.noPrevious}</p>
 						)}
-
-						{isFutureMonth && (
-							<p className='m-0 text-[11px] text-[#7e8b9d]'>Этот месяц ещё не начался</p>
-						)}
+						{isFuture && <p className='m-0 text-[11px] text-[#7e8b9d]'>{copy.future}</p>}
 					</div>
-					{transactions.items.length ? (
+					{itemsLength ? (
 						<>
 							<div className='flex w-full items-end justify-between'>
 								<div className='flex flex-col justify-start'>
