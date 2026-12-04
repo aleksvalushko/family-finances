@@ -9,7 +9,7 @@ import { HomeBalanceCard } from '@/components/family/HomeBalanceCard';
 import { currentMonth } from '@/lib/period';
 import Link from 'next/link';
 
-const TRANSACTIONS_LIMIT = 7;
+const TRANSACTIONS_LIMIT = 5;
 
 async function HomeContent() {
 	await connection();
