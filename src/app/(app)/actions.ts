@@ -44,6 +44,36 @@ async function spentByCategory(start: Date, end: Date) {
 	return spentByCategory;
 }
 
+export async function getFamilyInfo() {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return null;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return null;
+
+	const { data: family } = await supabase
+		.from('families')
+		.select('name, invite_code')
+		.eq('id', profile.family_id)
+		.single();
+
+	const { data: members } = await supabase
+		.from('profiles')
+		.select('id, display_name, email')
+		.eq('family_id', profile.family_id);
+
+	return { family, members };
+}
+
 export async function getCategories() {
 	const supabase = await createClient();
 	const {

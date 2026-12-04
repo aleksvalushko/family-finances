@@ -324,6 +324,37 @@
 		border-radius: 20px;
 		background: rgba(16, 28, 43, 0.75);
 	}
+
+	.family-card {
+		width: 100%;
+		background: radial-gradient(circle at 15% 10%, #2dd4bf21, #0000 45%), #101d2c;
+		border: 1px solid #2dd4bf24;
+		border-radius: 22px;
+		align-items: center;
+		padding: 20px;
+		display: flex;
+	}
+
+	.family-avatar {
+		color: #052b27;
+		background: linear-gradient(145deg, #2dd4bf, #178d83);
+		border-radius: 17px;
+		place-items: center;
+		width: 58px;
+		height: 58px;
+		margin-right: 15px;
+		font-size: 23px;
+		font-weight: 800;
+		display: grid;
+	}
+
+	.members-card {
+		width: 100%;
+		border: 1px solid var(--input-border);
+		background: #0f1b2a;
+		border-radius: 20px;
+		overflow: hidden;
+	}
 }
 
 @media (prefers-color-scheme: dark) {

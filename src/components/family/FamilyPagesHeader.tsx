@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Button from '@/components/ui/Button';
+import { getShortName } from '@/lib/shortName';
 
 export async function FamilyPagesHeader({
 	eyebrow,
@@ -10,16 +11,6 @@ export async function FamilyPagesHeader({
 	title: ReactNode | string;
 	userName: string;
 }) {
-	const getShortName = (name: string): string => {
-		let shortName = '';
-		name.split(' ').forEach((word, index) => {
-			if (index < 2) {
-				shortName += word[0].toUpperCase();
-			}
-		});
-		return shortName;
-	};
-
 	return (
 		<div className='flex w-full justify-between'>
 			<div className='flex flex-col justify-start'>

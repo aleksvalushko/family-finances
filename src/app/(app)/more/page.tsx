@@ -5,8 +5,9 @@ import { redirect } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import { ChevronLeft } from 'lucide-react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import { formatMoney } from '@/lib/money';
-import { currentMonth } from '@/lib/period';
+import { getFamilyInfo } from '@/app/(app)/actions';
+import { getShortName } from '@/lib/shortName';
+import { pluralLabel } from '@/lib/plural';
 
 async function signOut() {
 	'use server';
@@ -18,7 +19,7 @@ async function signOut() {
 	redirect('/login');
 }
 
-async function HomeContent() {
+async function MoreContent() {
 	await connection();
 
 	const supabase = await createClient();
@@ -29,45 +30,41 @@ async function HomeContent() {
 
 	if (!user) return null;
 
-	const { start, end } = currentMonth();
-
-	const { data: profile } = await supabase
-		.from('profiles')
-		.select('family_id')
-		.eq('id', user.id)
-		.single();
-
-	let income = 0;
-	let expense = 0;
-
-	if (profile?.family_id) {
-		const { data: rows } = await supabase
-			.from('transactions')
-			.select('amount, type')
-			.eq('family_id', profile.family_id)
-			.gte('created_at', start.toISOString())
-			.lt('created_at', end.toISOString());
-
-		for (const row of rows ?? []) {
-			const amount = Number(row.amount);
-			if (row.type === 'income') income += amount;
-			else expense += amount;
-		}
-	}
-
-	const balance = income - expense;
+	const familyInfo = await getFamilyInfo();
 
 	return (
 		<main className='flex flex-col items-center justify-start gap-4 px-4'>
-			<FamilyPagesHeader
-				eyebrow='Наш бюджет'
-				title='Ноябрь 2026'
-				userName={user.user_metadata.name}
-			/>
-			<div className='balance-card'>
-				<p>{formatMoney(balance)}</p>
-				<p>Доход {formatMoney(income)}</p>
-				<p>Расход {formatMoney(expense)}</p>
+			<FamilyPagesHeader eyebrow='Семья и аккаунт' title='Еще' userName={user.user_metadata.name} />
+			<div className='family-card'>
+				<div className='family-avatar'>
+					{familyInfo?.family?.name ? getShortName(familyInfo?.family?.name) : '?'}
+				</div>
+				<div>
+					<span className='text-[9px] tracking-[.14em] text-[#63758a] uppercase'>
+						Семейное пространство
+					</span>
+					<h2 className='m-[3px_0_2px] text-[17px]'>{familyInfo?.family?.name}</h2>
+					<div className='text-[11px] text-[#7d8b9d]'>
+						<span>
+							{pluralLabel(familyInfo?.members?.length ?? 1, [
+								'член семьи',
+								'члена семьи',
+								'членов семьи',
+							])}
+						</span>
+						<span className='mx-2'>•</span>
+						<span>Личный</span>
+					</div>
+				</div>
+			</div>
+			<div className='m-[23px_2px_13px] w-full'>
+				<p className='eyebrow items-start'>Члены семьи</p>
+				<h3 className='text-[19px] tracking-[-.03em]'>Ваш семейный бюджет</h3>
+			</div>
+			<div className='members-card'>
+				{familyInfo?.members?.map((item) => {
+					return <div key={item.id}>{item.display_name}</div>;
+				})}
 			</div>
 			<form action={signOut}>
 				<Button type='submit' className='w-fit'>
@@ -78,10 +75,10 @@ async function HomeContent() {
 	);
 }
 
-export default function Home() {
+export default function More() {
 	return (
 		<Suspense fallback={null}>
-			<HomeContent />
+			<MoreContent />
 		</Suspense>
 	);
 }
