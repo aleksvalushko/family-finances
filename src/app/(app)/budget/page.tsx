@@ -10,6 +10,7 @@ import { pluralLabel } from '@/lib/plural';
 import { AddNewLimitButton } from '@/components/budget/AddNewLimitButton';
 import { LimitCard } from '@/components/budget/LimitCard';
 import { BUDGET } from '@/constants';
+import { BudgetFallback } from '@/app/(app)/budget/BudgetFallback';
 
 async function BudgetContent({
 	searchParams,
@@ -55,7 +56,7 @@ async function BudgetContent({
 						<AddNewLimitButton limits={limits} period={period} />
 					</div>
 
-					<div>
+					<div className='flex flex-col gap-[10px]'>
 						{limits.map((limit) => {
 							const category = {
 								id: limit.categoryId,
@@ -87,7 +88,7 @@ export default function Budget({
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<BudgetFallback />}>
 			<BudgetContent searchParams={searchParams} />
 		</Suspense>
 	);

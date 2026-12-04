@@ -9,6 +9,7 @@ import BackButton from '@/components/BackButton';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
 import { CURRENCY, formatMoneyNumber } from '@/lib/money';
+import { AnalyticsFallback } from '@/app/(app)/budget/analytics/AnalyticsFallback';
 
 async function AnalyticsContent({
 	searchParams,
@@ -140,7 +141,7 @@ export default function Analytics({
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<AnalyticsFallback />}>
 			<AnalyticsContent searchParams={searchParams} />
 		</Suspense>
 	);

@@ -287,11 +287,13 @@
 	}
 
 	.limit-card {
-		background: linear-gradient(145deg, #2dd4bf0f, #101d2c);
-		border: 1px solid #2dd4bf1f;
-		border-radius: 17px;
-		margin-bottom: 13px;
-		padding: 14px;
+		border: 1px solid var(--input-border);
+		width: 100%;
+		color: inherit;
+		text-align: left;
+		background: linear-gradient(145deg, #111f2f, #0e1a28);
+		border-radius: 19px;
+		padding: 16px;
 	}
 
 	.chart-card {
