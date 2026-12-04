@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { DAY, MONTH, YEAR } from '@/constants';
 import { isToday } from 'date-fns/isToday';
 import { isYesterday } from 'date-fns/isYesterday';
+import { PERIOD_TAB } from '@/types';
 
 export type PERIOD_MODE = typeof DAY | typeof MONTH | typeof YEAR;
 
@@ -37,7 +38,7 @@ export function snap(period: PERIOD): PERIOD {
 	return period;
 }
 
-function capitalize(value: string) {
+export function capitalize(value: string) {
 	return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
@@ -115,9 +116,9 @@ export function periodLabel(period: PERIOD) {
 	return { title: String(year), modeLabel: 'ГОД' };
 }
 
-export function periodHref(period: PERIOD) {
+export function periodHref(period: PERIOD, tab: PERIOD_TAB) {
 	const snapped = snap(period);
-	return `/activity?period=${snapped.mode}&date=${snapped.date}`;
+	return `/${tab}?period=${snapped.mode}&date=${snapped.date}`;
 }
 
 export function currentMonth(): { start: Date; end: Date } {

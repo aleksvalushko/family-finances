@@ -2,10 +2,11 @@ import { type ComponentProps, ReactNode, useId } from 'react';
 import Input from '@/components/ui/Input';
 
 type TextFieldProps = ComponentProps<'input'> & {
-	label: string;
+	label?: string;
 	error?: string;
 	hint?: string;
 	icon?: ReactNode;
+	suffix?: ReactNode;
 	charactersCounter?: number[];
 };
 
@@ -15,6 +16,7 @@ const TextField = ({
 	hint,
 	id,
 	icon,
+	suffix,
 	charactersCounter,
 	className,
 	...props
@@ -32,7 +34,7 @@ const TextField = ({
 				className='text-label mb-[7px] text-[10px] font-bold tracking-[.05em]'>
 				{label}
 			</label>
-			<div className='relative'>
+			<div className='relative flex items-center'>
 				<Input
 					id={inputId}
 					aria-invalid={error ? true : undefined}
@@ -46,9 +48,12 @@ const TextField = ({
 				{icon ? (
 					<div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center'>{icon}</div>
 				) : null}
+				{suffix ? <span className='shrink-0'>{suffix}</span> : null}
 			</div>
 			{message ? (
-				<p id={messageId} className={error ? 'text-sm text-red-400' : 'text-sm text-white/60'}>
+				<p
+					id={messageId}
+					className={error ? 'text-[12px] text-red-400' : 'text-[12px] text-white/60'}>
 					{message}
 				</p>
 			) : null}

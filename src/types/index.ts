@@ -1,9 +1,22 @@
+import { ACTIVITY, ANALYTICS, BUDGET } from '@/constants';
+
 export type TRANSACTION_OPTION_TYPE = 'expense' | 'income';
+export type PERIOD_TAB = typeof ACTIVITY | typeof BUDGET | typeof ANALYTICS;
+export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
 
 export type CATEGORY_TYPE = {
 	id: string;
 	name: string;
 	icon: string;
+	type: TRANSACTION_OPTION_TYPE;
+};
+
+export type TRANSACTION_DRAFT = {
+	id: string;
+	amount: number;
+	type: TRANSACTION_OPTION_TYPE;
+	note: string | null;
+	categoryId: string | null;
 };
 
 export type TRANSACTION_TYPE = {
@@ -29,3 +42,27 @@ export type GROUPED_TRANSACTION_ITEM = {
 };
 
 export type GROUPED_TRANSACTIONS = GROUPED_TRANSACTION_ITEM[];
+
+export type BUDGET_LIMIT_TYPE = {
+	id: string;
+	categoryId: string;
+	month: string;
+	amount: number;
+	spent?: number;
+	categories: { name: string; icon: string } | null;
+};
+
+export type BUDGET_LIMIT_DRAFT = {
+	categoryId: string;
+	amount: number;
+	limitId?: string;
+};
+
+export type BREAKDOWN_ITEM = {
+	// key: string; // без categoryId или 'other'
+	name: string;
+	value: number;
+	percent: number; // от total
+	fill: string;
+	color: string;
+};

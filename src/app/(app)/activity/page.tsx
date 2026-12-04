@@ -2,13 +2,14 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { parsePeriod, getRange, periodHref } from '@/lib/period';
+import { getRange, parsePeriod, periodHref } from '@/lib/period';
 import { groupTransaction } from '@/lib/group-transactions';
 import { mapTransactions } from '@/lib/transactions';
 import { ActivityList } from '@/components/activity/ActivityList';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { PeriodHeader } from '@/components/activity/PeriodHeader';
 import { ActivityFallback } from '@/app/(app)/activity/ActivityFallback';
+import { ACTIVITY } from '@/constants';
 
 async function ActivityContent({
 	searchParams,
@@ -23,7 +24,7 @@ async function ActivityContent({
 	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
 	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
 	if (rawPeriod !== period.mode || rawDate !== period.date) {
-		redirect(periodHref(period));
+		redirect(periodHref(period, ACTIVITY));
 	}
 
 	const supabase = await createClient();
@@ -62,7 +63,7 @@ async function ActivityContent({
 				title='Активность'
 				userName={user.user_metadata.name}
 			/>
-			<PeriodHeader period={period} />
+			<PeriodHeader period={period} tab={ACTIVITY} />
 			<ActivityList transactions={grouped} />
 		</main>
 	);

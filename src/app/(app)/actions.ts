@@ -2,12 +2,47 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { TRANSACTION_OPTION_TYPE } from '@/types';
-import { TRANSACTION_DRAFT } from '@/context/TransactionDrawerContext';
+import { BREAKDOWN_ITEM, TRANSACTION_DRAFT, TRANSACTION_OPTION_TYPE } from '@/types';
 import { CategoryIconName } from '@/lib/category-icons';
 import { mapTransactions } from '@/lib/transactions';
-import { currentMonth, getRange } from '@/lib/period';
-import { YEAR } from '@/constants';
+import { currentMonth, getRange, PERIOD } from '@/lib/period';
+import { COLORS, YEAR } from '@/constants';
+
+async function spentByCategory(start: Date, end: Date) {
+	const empty = new Map<string, number>();
+
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return empty;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return empty;
+
+	const { data: rows } = await supabase
+		.from('transactions')
+		.select('amount, type, category_id')
+		.eq('family_id', profile.family_id)
+		.eq('type', 'expense')
+		.gte('created_at', start.toISOString())
+		.lt('created_at', end.toISOString());
+
+	const spentByCategory = new Map<string, number>();
+	for (const row of rows ?? []) {
+		if (!row.category_id) continue;
+		const prev = spentByCategory.get(row.category_id) ?? 0;
+		spentByCategory.set(row.category_id, prev + Number(row.amount));
+	}
+
+	return spentByCategory;
+}
 
 export async function getCategories() {
 	const supabase = await createClient();
@@ -27,7 +62,7 @@ export async function getCategories() {
 
 	const { data: categories } = await supabase
 		.from('categories')
-		.select('id, name, icon')
+		.select('id, name, icon, type')
 		.eq('family_id', profile.family_id);
 
 	if (!categories?.length) return [];
@@ -35,7 +70,11 @@ export async function getCategories() {
 	return categories;
 }
 
-export async function createCategory(input: { name: string; icon: CategoryIconName }) {
+export async function createCategory(input: {
+	name: string;
+	icon: CategoryIconName;
+	type: TRANSACTION_OPTION_TYPE;
+}) {
 	const supabase = await createClient();
 	const {
 		data: { user },
@@ -55,6 +94,7 @@ export async function createCategory(input: { name: string; icon: CategoryIconNa
 		family_id: profile.family_id,
 		name: input?.name?.trim() === '' ? null : input?.name?.trim(),
 		icon: input?.icon || null,
+		type: input?.type || null,
 	});
 
 	if (error) return { error: error.message };
@@ -227,4 +267,211 @@ export async function deleteTransaction(transactionId: string) {
 	revalidatePath('/');
 	revalidatePath('/activity');
 	return {};
+}
+
+export async function getBudgetLimits(period: PERIOD) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return [];
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return [];
+
+	const { start, end } = getRange(period);
+	const month = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-01`; // '2026-10-01'
+
+	const { data } = await supabase
+		.from('budget_limits')
+		.select('id, amount, month, category_id, categories(name, icon, type)')
+		.eq('family_id', profile.family_id)
+		.eq('month', month)
+		.order('created_at', { ascending: true });
+
+	const spentBudget = await spentByCategory(start, end);
+
+	const limits = (data ?? []).map((row) => ({
+		id: row.id,
+		amount: Number(row.amount),
+		month: row.month,
+		categoryId: row.category_id,
+		categories: (Array.isArray(row.categories) ? row.categories[0] : row.categories) ?? null,
+	}));
+
+	return limits.map((limit) => {
+		const spent = spentBudget.get(limit.categoryId) ?? 0;
+		return { ...limit, spent };
+	});
+}
+
+export async function createBudgetLimit(input: {
+	categoryId: string;
+	amount: number;
+	month: string; // '2026-10-01'
+}) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+	if (!input.categoryId) return { error: 'Выберите категорию' };
+	if (!(input.amount > 0)) return { error: 'Лимит должен быть больше 0' };
+
+	const { error } = await supabase.from('budget_limits').insert({
+		family_id: profile.family_id,
+		category_id: input.categoryId,
+		month: input.month,
+		amount: input.amount,
+	});
+
+	if (error) {
+		if (error.code === '23505') {
+			return { error: 'Лимит для этой категории уже есть' };
+		}
+		return { error: error.message };
+	}
+
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
+	return {};
+}
+
+export async function updateBudgetLimit(input: { id: string; amount: number }) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+	if (!(input.amount > 0)) return { error: 'Лимит должен быть больше 0' };
+
+	const { data, error } = await supabase
+		.from('budget_limits')
+		.update({ amount: input.amount })
+		.eq('id', input.id)
+		.eq('family_id', profile.family_id)
+		.select('id');
+
+	if (error) return { error: error.message };
+	if (!data?.length) return { error: 'Запись не найдена' };
+
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
+	return {};
+}
+
+export async function deleteBudgetLimit(limitId: string) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { error } = await supabase
+		.from('budget_limits')
+		.delete()
+		.eq('id', limitId)
+		.eq('family_id', profile.family_id);
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
+	return {};
+}
+
+export async function getExpenseBreakdown(
+	period: PERIOD
+): Promise<{ total: number; items: BREAKDOWN_ITEM[] }> {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { total: 0, items: [] };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { total: 0, items: [] };
+
+	const { start, end } = getRange(period);
+
+	const { data: rows } = await supabase
+		.from('transactions')
+		.select('amount, category_id, categories(name, icon)')
+		.eq('family_id', profile.family_id)
+		.eq('type', 'expense')
+		.gte('created_at', start.toISOString())
+		.lt('created_at', end.toISOString());
+
+	const map = new Map<string, { name: string; icon: string | null; amount: number }>();
+
+	for (const row of rows ?? []) {
+		const key = row.category_id ?? 'other';
+		const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
+		const prev = map.get(key);
+		const amount = Number(row.amount);
+
+		if (prev) {
+			prev.amount += amount;
+		} else {
+			map.set(key, {
+				name: key === 'other' ? 'Другое' : (category?.name ?? 'Другое'),
+				icon: category?.icon ?? null,
+				amount,
+			});
+		}
+	}
+
+	const items = [...map.values()].sort((a, b) => b.amount - a.amount);
+	const total = items.reduce((sum, item) => sum + item.amount, 0);
+
+	return {
+		total,
+		items: items.map((item, i) => ({
+			...item,
+			name: item.name,
+			value: item.amount,
+			color: COLORS[i % COLORS.length],
+			fill: COLORS[i % COLORS.length],
+			percent: total > 0 ? Math.round((item.amount / total) * 100) : 0,
+		})),
+	};
 }

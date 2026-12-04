@@ -1,15 +1,8 @@
 'use client';
 
 import { createContext, ReactNode, useContext, useState } from 'react';
-import { TRANSACTION_OPTION_TYPE } from '@/types';
+import { TRANSACTION_DRAFT } from '@/types';
 
-export type TRANSACTION_DRAFT = {
-	id: string;
-	amount: number;
-	type: TRANSACTION_OPTION_TYPE;
-	note: string | null;
-	categoryId: string | null;
-};
 type TRANSACTION_DRAWER_CONTEXT_TYPE = {
 	open: boolean;
 	draft: TRANSACTION_DRAFT | null;

@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '@/components/ui/Button';
-import { Check, ChevronLeft } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import TextField from '@/components/ui/TextField';
 import { useState } from 'react';
@@ -10,6 +10,7 @@ import { createCategory } from '../../actions';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { EXPENSE, INCOME } from '@/constants';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
+import BackButton from '@/components/BackButton';
 
 const MAX_CHARACTERS = 20;
 
@@ -34,13 +35,7 @@ export default function NewCategory() {
 			className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
 			<div className='flex min-h-0 flex-1 flex-col'>
 				<header className='flex shrink-0 flex-row items-end justify-between'>
-					<Button
-						type='button'
-						aria-label='Назад'
-						onClick={() => router.back()}
-						className='border-input-border h-11 w-11 rounded-full border bg-[#132131] p-0 text-[#8291a4] shadow-none'>
-						<ChevronLeft />
-					</Button>
+					<BackButton />
 					<h1 className='tracling-[-.04em] text-[24px] font-bold text-white'>Новая категория</h1>
 					<div className='h-[44px] w-[44px]'></div>
 				</header>

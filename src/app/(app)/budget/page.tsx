@@ -2,11 +2,26 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import { formatMoney } from '@/lib/money';
-import { currentMonth } from '@/lib/period';
+import { parsePeriod } from '@/lib/period';
+import { PeriodHeader } from '@/components/activity/PeriodHeader';
+import { PeriodAnalytics } from '@/components/budget/PeriodAnalytics';
+import { getBudgetLimits } from '@/app/(app)/actions';
+import { pluralLabel } from '@/lib/plural';
+import { AddNewLimitButton } from '@/components/budget/AddNewLimitButton';
+import { LimitCard } from '@/components/budget/LimitCard';
+import { BUDGET } from '@/constants';
 
-async function HomeContent() {
+async function BudgetContent({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
 	await connection();
+
+	const raw = await searchParams;
+	const period = parsePeriod(raw);
+
+	const limits = await getBudgetLimits(period);
 
 	const supabase = await createClient();
 
@@ -16,54 +31,57 @@ async function HomeContent() {
 
 	if (!user) return null;
 
-	const { start, end } = currentMonth();
-
-	const { data: profile } = await supabase
-		.from('profiles')
-		.select('family_id')
-		.eq('id', user.id)
-		.single();
-
-	let income = 0;
-	let expense = 0;
-
-	if (profile?.family_id) {
-		const { data: rows } = await supabase
-			.from('transactions')
-			.select('amount, type')
-			.eq('family_id', profile.family_id)
-			.gte('created_at', start.toISOString())
-			.lt('created_at', end.toISOString());
-
-		for (const row of rows ?? []) {
-			const amount = Number(row.amount);
-			if (row.type === 'income') income += amount;
-			else expense += amount;
-		}
-	}
-
-	const balance = income - expense;
-
 	return (
-		<main className='flex flex-col items-center justify-start gap-4 px-4'>
+		<main className='flex flex-col gap-4 px-4'>
 			<FamilyPagesHeader
-				eyebrow='Наш бюджет'
-				title='Ноябрь 2026'
+				eyebrow='Месячный лимит'
+				title='Бюджет'
 				userName={user.user_metadata.name}
 			/>
-			<div className='balance-card'>
-				<p>{formatMoney(balance)}</p>
-				<p>Доход {formatMoney(income)}</p>
-				<p>Расход {formatMoney(expense)}</p>
+			<PeriodHeader period={period} tab={BUDGET} />
+			<PeriodAnalytics period={period} />
+			<div className='flex w-full items-end justify-between'>
+				<div className='flex flex-col justify-start'>
+					<p className='eyebrow items-start'>
+						{pluralLabel(limits.length, ['категория', 'категории', 'категорий'])}
+					</p>
+					<h1 className='text-[19px] tracking-[-.03em]'>Ваши лимиты</h1>
+				</div>
+				<AddNewLimitButton limits={limits} period={period} />
+			</div>
+
+			<div>
+				{limits.map((limit) => {
+					const category = {
+						id: limit.categoryId,
+						name: limit.categories.name,
+						icon: limit.categories.icon,
+						type: limit.categories.type,
+					};
+
+					return (
+						<LimitCard
+							key={limit.id}
+							category={category}
+							limit={String(limit?.amount)}
+							spent={limit.spent}
+							limitId={limit.id}
+						/>
+					);
+				})}
 			</div>
 		</main>
 	);
 }
 
-export default function Home() {
+export default function Budget({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
 	return (
 		<Suspense fallback={null}>
-			<HomeContent />
+			<BudgetContent searchParams={searchParams} />
 		</Suspense>
 	);
 }

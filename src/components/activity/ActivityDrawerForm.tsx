@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { DAY, MONTH, YEAR } from '@/constants';
+import { ACTIVITY, DAY, MONTH, YEAR } from '@/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { parsePeriod, PERIOD, PERIOD_MODE, periodHref, periodLabel, snap } from '@/lib/period';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -25,7 +25,7 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 
 	async function choosePeriod() {
 		startTransition(() => {
-			router.replace(periodHref(draft), { scroll: false });
+			router.replace(periodHref(draft, ACTIVITY), { scroll: false });
 			closeAction();
 		});
 	}

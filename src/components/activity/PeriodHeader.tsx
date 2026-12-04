@@ -7,12 +7,14 @@ import { usePeriodDrawer } from '@/context/PeriodDrawerContext';
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import ButtonLoader from '@/components/ui/ButtonLoader';
+import { PERIOD_TAB } from '@/types';
 
 type PROPS = {
 	period: PERIOD;
+	tab: PERIOD_TAB;
 };
 
-export function PeriodHeader({ period }: PROPS) {
+export function PeriodHeader({ period, tab }: PROPS) {
 	const { openChoose } = usePeriodDrawer();
 	const { title, modeLabel } = periodLabel(period);
 	const [isPending, startTransition] = useTransition();
@@ -20,7 +22,7 @@ export function PeriodHeader({ period }: PROPS) {
 
 	function go(delta: -1 | 1) {
 		startTransition(() => {
-			router.replace(periodHref(shift(period, delta)), { scroll: false });
+			router.replace(periodHref(shift(period, delta), tab), { scroll: false });
 		});
 	}
 
@@ -28,7 +30,7 @@ export function PeriodHeader({ period }: PROPS) {
 		<div className='border-input-border flex flex-row items-center gap-4 rounded-[15px] border bg-[#0d1928] p-[0_5px]'>
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#425064] shadow-none disabled:bg-transparent'
+				className='w-[44px] bg-transparent p-0 text-[#cbd5e2] shadow-none disabled:bg-transparent'
 				disabled={isPending}
 				onClick={() => go(-1)}>
 				<ChevronLeft className='size-5' />
@@ -46,7 +48,7 @@ export function PeriodHeader({ period }: PROPS) {
 			)}
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#425064] shadow-none disabled:bg-transparent'
+				className='w-[44px] bg-transparent p-0 text-[#cbd5e2] shadow-none disabled:bg-transparent'
 				disabled={isPending}
 				onClick={() => go(1)}>
 				<ChevronRight className='size-5' />

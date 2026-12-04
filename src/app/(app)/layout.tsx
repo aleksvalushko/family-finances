@@ -12,30 +12,33 @@ import { FamilyRealtime } from '@/components/FamilyRealtime';
 import { OptimisticTransactionsProvider } from '@/context/OptimisticTransactionsContext';
 import { PeriodDrawerProvider } from '@/context/PeriodDrawerContext';
 import { PeriodButton } from '@/components/PeriodButton';
+import { LimitsDrawerProvider } from '@/context/LimitsDrawerContext';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
 		<OptimisticTransactionsProvider>
 			<TransactionDrawerProvider>
-				<PeriodDrawerProvider>
-					<PendingProvider>
-						<AppShell>
-							<Suspense fallback={null}>
-								<RealtimeSlot />
-							</Suspense>
+				<LimitsDrawerProvider>
+					<PeriodDrawerProvider>
+						<PendingProvider>
+							<AppShell>
+								<Suspense fallback={null}>
+									<RealtimeSlot />
+								</Suspense>
 
-							<Suspense fallback={null}>
-								<CategoriesSlot>
-									<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
-										{children}
-									</div>
+								<Suspense fallback={null}>
+									<CategoriesSlot>
+										<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
+											{children}
+										</div>
 
-									<BottomNav />
-								</CategoriesSlot>
-							</Suspense>
-						</AppShell>
-					</PendingProvider>
-				</PeriodDrawerProvider>
+										<BottomNav />
+									</CategoriesSlot>
+								</Suspense>
+							</AppShell>
+						</PendingProvider>
+					</PeriodDrawerProvider>
+				</LimitsDrawerProvider>
 			</TransactionDrawerProvider>
 		</OptimisticTransactionsProvider>
 	);

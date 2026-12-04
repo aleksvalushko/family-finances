@@ -16,6 +16,7 @@ import {
 	UserGroup,
 	Users,
 	Wallet,
+	Cat,
 	type LucideIcon,
 } from 'lucide-react';
 import { createElement } from 'react';
@@ -38,6 +39,7 @@ export const categoryIcons = {
 	Coffee,
 	CreditCard,
 	Handbag,
+	Cat,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
