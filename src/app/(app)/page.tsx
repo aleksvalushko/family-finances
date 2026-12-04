@@ -9,6 +9,8 @@ import { HomeBalanceCard } from '@/components/family/HomeBalanceCard';
 import { currentMonth } from '@/lib/period';
 import Link from 'next/link';
 
+const TRANSACTIONS_LIMIT = 7;
+
 async function HomeContent() {
 	await connection();
 
@@ -58,7 +60,7 @@ async function HomeContent() {
 	const month = monthTitle.split(' ')[0];
 	const title = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
 
-	const latestTransactions = await getTransactions(5);
+	const latestTransactions = await getTransactions(TRANSACTIONS_LIMIT);
 
 	return (
 		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
@@ -66,12 +68,13 @@ async function HomeContent() {
 				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
 			</header>
 
-			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]'>
+			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
 				<HomeBalanceCard
 					income={income}
 					expense={expense}
 					serverTransactions={latestTransactions}
 				/>
+
 				<div className='flex w-full items-end justify-between'>
 					<div className='flex flex-col justify-start'>
 						<p className='eyebrow items-start'>{month}</p>
@@ -83,7 +86,8 @@ async function HomeContent() {
 						Все <ChevronRight className='size-4' />
 					</Link>
 				</div>
-				<HomeTransactionList serverTransactions={latestTransactions} />
+
+				<HomeTransactionList serverTransactions={latestTransactions} limit={TRANSACTIONS_LIMIT} />
 			</div>
 		</main>
 	);

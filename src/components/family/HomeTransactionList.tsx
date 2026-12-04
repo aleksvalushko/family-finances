@@ -8,8 +8,10 @@ import { useEffect } from 'react';
 
 export function HomeTransactionList({
 	serverTransactions,
+	limit = 5,
 }: {
 	serverTransactions: TRANSACTION_TYPE[];
+	limit: number;
 }) {
 	const { optimistic, removeOptimistic } = useOptimisticTransactions();
 
@@ -23,7 +25,7 @@ export function HomeTransactionList({
 		(tx) => optimistic.find((item) => item.id === tx.id) ?? tx
 	);
 
-	const visible = [...onlyOptimistic, ...fromServer].slice(0, 5);
+	const visible = [...onlyOptimistic, ...fromServer].slice(0, limit);
 
 	useEffect(() => {
 		for (const opt of optimistic) {
@@ -42,7 +44,7 @@ export function HomeTransactionList({
 
 	return (
 		// [&>*:last-child_.border-b] означает «у последнего прямого потомка найди элементы с border-b»
-		<ul className='create-card w-full overflow-hidden p-0 [&>*:last-child_.border-b]:border-b-0'>
+		<ul className='create-card w-full p-0 [&>*:last-child_.border-b]:border-b-0 [&>li:first-child]:overflow-hidden [&>li:first-child]:rounded-t-[22px] [&>li:last-child]:overflow-hidden [&>li:last-child]:rounded-b-[22px]'>
 			{visible.map((transaction) => (
 				<li key={transaction.id}>
 					<TransactionRow
