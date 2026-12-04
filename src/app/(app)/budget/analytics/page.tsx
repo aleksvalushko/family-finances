@@ -60,77 +60,79 @@ async function AnalyticsContent({
 				<PeriodHeader period={period} tab={ANALYTICS} />
 			</header>
 
-			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
-				<div className='chart-card'>
-					{transactions.items.length ? (
-						<ExpenseDonut data={transactions.items} total={transactions.total} />
-					) : (
-						<span>Нет расходов</span>
-					)}
-					{hasComparison && !same && (
-						<div className='flex items-center gap-2'>
-							<div
-								className={`difference-pill ${increased ? 'bg-[#eb787ad1] text-[#96131a]' : decreased ? 'text-button' : 'text-muted-foreground'}`}>
-								{decreased ? (
-									<ArrowDown className='size-3' />
-								) : increased ? (
-									<ArrowUp className='size-3' />
-								) : null}
-								<span>{percentLabel}%</span>
+			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
+				<div className='flex flex-col gap-4 px-3 pb-4'>
+					<div className='chart-card'>
+						{transactions.items.length ? (
+							<ExpenseDonut data={transactions.items} total={transactions.total} />
+						) : (
+							<span>Нет расходов</span>
+						)}
+						{hasComparison && !same && (
+							<div className='flex items-center gap-2'>
+								<div
+									className={`difference-pill ${increased ? 'bg-[#eb787ad1] text-[#96131a]' : decreased ? 'text-button' : 'text-muted-foreground'}`}>
+									{decreased ? (
+										<ArrowDown className='size-3' />
+									) : increased ? (
+										<ArrowUp className='size-3' />
+									) : null}
+									<span>{percentLabel}%</span>
+								</div>
+								<p className='m-0 text-[11px] text-[#7e8b9d]'>
+									{decreased
+										? 'меньше чем в предыдущем месяце'
+										: increased
+											? 'больше чем в предыдущем месяце'
+											: null}
+								</p>
 							</div>
+						)}
+						{!isFutureMonth && previous === 0 && current > 0 && (
 							<p className='m-0 text-[11px] text-[#7e8b9d]'>
-								{decreased
-									? 'меньше чем в предыдущем месяце'
-									: increased
-										? 'больше чем в предыдущем месяце'
-										: null}
+								Нет расходов в предыдущем месяце для сравнения
 							</p>
-						</div>
-					)}
-					{!isFutureMonth && previous === 0 && current > 0 && (
-						<p className='m-0 text-[11px] text-[#7e8b9d]'>
-							Нет расходов в предыдущем месяце для сравнения
-						</p>
-					)}
+						)}
 
-					{isFutureMonth && (
-						<p className='m-0 text-[11px] text-[#7e8b9d]'>Этот месяц ещё не начался</p>
-					)}
-				</div>
-				{transactions.items.length ? (
-					<>
-						<div className='flex w-full items-end justify-between'>
-							<div className='flex flex-col justify-start'>
-								<p className='eyebrow items-start'>Распределение</p>
-								<h1 className='text-[19px] tracking-[-.03em]'>По категориям</h1>
+						{isFutureMonth && (
+							<p className='m-0 text-[11px] text-[#7e8b9d]'>Этот месяц ещё не начался</p>
+						)}
+					</div>
+					{transactions.items.length ? (
+						<>
+							<div className='flex w-full items-end justify-between'>
+								<div className='flex flex-col justify-start'>
+									<p className='eyebrow items-start'>Распределение</p>
+									<h1 className='text-[19px] tracking-[-.03em]'>По категориям</h1>
+								</div>
 							</div>
-						</div>
 
-						<ul className='legend-card w-full'>
-							{transactions.items.map((item, index) => {
-								return (
-									<li
-										key={`${item?.name}_${index}`}
-										className='border-input-border flex h-[48px] items-center justify-between border-b last:border-b-0'>
-										<div className='flex items-center gap-4'>
-											<div
-												className='h-[7px] w-[7px] rounded'
-												style={{ backgroundColor: item.color }}></div>
-											<span className='text-[13px] font-bold'>{item.name}</span>
-										</div>
-										<div className='flex items-center gap-8'>
-											<div className='flex items-center gap-1 text-[13px]'>
-												<span>{formatMoneyNumber(item.value)}</span>
-												<span>{CURRENCY}</span>
+							<ul className='legend-card w-full'>
+								{transactions.items.map((item, index) => {
+									return (
+										<li
+											key={`${item?.name}_${index}`}
+											className='border-input-border flex h-[48px] items-center justify-between border-b last:border-b-0'>
+											<div className='flex items-center gap-4'>
+												<div
+													className='h-[7px] w-[7px] rounded'
+													style={{ backgroundColor: item.color }}></div>
+												<span className='text-[13px] font-bold'>{item.name}</span>
 											</div>
-											<span className='text-[10px] text-[#758398]'>{item.percent}%</span>
-										</div>
-									</li>
-								);
-							})}
-						</ul>
-					</>
-				) : null}
+											<div className='flex items-center gap-8'>
+												<div className='flex items-center gap-1 text-[13px]'>
+													<span>{formatMoneyNumber(item.value)}</span>
+													<span>{CURRENCY}</span>
+												</div>
+												<span className='text-[10px] text-[#758398]'>{item.percent}%</span>
+											</div>
+										</li>
+									);
+								})}
+							</ul>
+						</>
+					) : null}
+				</div>
 			</div>
 		</main>
 	);

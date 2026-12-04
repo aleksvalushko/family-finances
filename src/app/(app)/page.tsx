@@ -68,26 +68,28 @@ async function HomeContent() {
 				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
 			</header>
 
-			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
-				<HomeBalanceCard
-					income={income}
-					expense={expense}
-					serverTransactions={latestTransactions}
-				/>
+			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
+				<div className='flex flex-col gap-4 px-3 pb-4'>
+					<HomeBalanceCard
+						income={income}
+						expense={expense}
+						serverTransactions={latestTransactions}
+					/>
 
-				<div className='flex w-full items-end justify-between'>
-					<div className='flex flex-col justify-start'>
-						<p className='eyebrow items-start'>{month}</p>
-						<h1 className='text-[19px] tracking-[-.03em]'>Недавняя активность</h1>
+					<div className='flex w-full items-end justify-between'>
+						<div className='flex flex-col justify-start'>
+							<p className='eyebrow items-start'>{month}</p>
+							<h1 className='text-[19px] tracking-[-.03em]'>Недавняя активность</h1>
+						</div>
+						<Link
+							href='/activity'
+							className='text-button flex w-fit flex-row items-center bg-transparent pb-1 shadow-none'>
+							Все <ChevronRight className='size-4' />
+						</Link>
 					</div>
-					<Link
-						href='/activity'
-						className='text-button flex w-fit flex-row items-center bg-transparent pb-1 shadow-none'>
-						Все <ChevronRight className='size-4' />
-					</Link>
-				</div>
 
-				<HomeTransactionList serverTransactions={latestTransactions} limit={TRANSACTIONS_LIMIT} />
+					<HomeTransactionList serverTransactions={latestTransactions} limit={TRANSACTIONS_LIMIT} />
+				</div>
 			</div>
 		</main>
 	);

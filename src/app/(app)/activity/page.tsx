@@ -66,8 +66,10 @@ async function ActivityContent({
 				/>
 				<PeriodHeader period={period} tab={ACTIVITY} />
 			</header>
-			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
-				<ActivityList transactions={grouped} />
+			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
+				<div className='flex flex-col gap-4 px-3 pb-4'>
+					<ActivityList transactions={grouped} />
+				</div>
 			</div>
 		</main>
 	);
