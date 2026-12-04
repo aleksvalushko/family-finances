@@ -66,7 +66,7 @@ async function HomeContent() {
 				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
 			</header>
 
-			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain'>
+			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]'>
 				<HomeBalanceCard
 					income={income}
 					expense={expense}
