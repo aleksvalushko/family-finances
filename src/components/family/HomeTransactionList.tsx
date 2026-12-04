@@ -42,7 +42,7 @@ export function HomeTransactionList({
 
 	return (
 		// [&>*:last-child_.border-b] означает «у последнего прямого потомка найди элементы с border-b»
-		<ul className='create-card h-full w-full overflow-hidden p-0 [&>*:last-child_.border-b]:border-b-0'>
+		<ul className='create-card w-full overflow-hidden p-0 [&>*:last-child_.border-b]:border-b-0'>
 			{visible.map((transaction) => (
 				<li key={transaction.id}>
 					<TransactionRow

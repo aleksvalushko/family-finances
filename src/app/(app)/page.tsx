@@ -61,21 +61,30 @@ async function HomeContent() {
 	const latestTransactions = await getTransactions(5);
 
 	return (
-		<main className='flex flex-col items-center justify-start gap-4 px-4'>
-			<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
-			<HomeBalanceCard income={income} expense={expense} serverTransactions={latestTransactions} />
-			<div className='flex w-full items-end justify-between'>
-				<div className='flex flex-col justify-start'>
-					<p className='eyebrow items-start'>{month}</p>
-					<h1 className='text-[19px] tracking-[-.03em]'>Недавняя активность</h1>
+		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
+			<header className='shrink-0 pb-4'>
+				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
+			</header>
+
+			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain'>
+				<HomeBalanceCard
+					income={income}
+					expense={expense}
+					serverTransactions={latestTransactions}
+				/>
+				<div className='flex w-full items-end justify-between'>
+					<div className='flex flex-col justify-start'>
+						<p className='eyebrow items-start'>{month}</p>
+						<h1 className='text-[19px] tracking-[-.03em]'>Недавняя активность</h1>
+					</div>
+					<Link
+						href='/activity'
+						className='text-button flex w-fit flex-row items-center bg-transparent pb-1 shadow-none'>
+						Все <ChevronRight className='size-4' />
+					</Link>
 				</div>
-				<Link
-					href='/activity'
-					className='text-button flex w-fit flex-row items-center bg-transparent pb-1 shadow-none'>
-					Все <ChevronRight className='size-4' />
-				</Link>
+				<HomeTransactionList serverTransactions={latestTransactions} />
 			</div>
-			<HomeTransactionList serverTransactions={latestTransactions} />
 		</main>
 	);
 }

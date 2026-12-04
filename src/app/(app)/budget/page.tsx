@@ -32,43 +32,48 @@ async function BudgetContent({
 	if (!user) return null;
 
 	return (
-		<main className='flex flex-col gap-4 px-4'>
-			<FamilyPagesHeader
-				eyebrow='Месячный лимит'
-				title='Бюджет'
-				userName={user.user_metadata.name}
-			/>
-			<PeriodHeader period={period} tab={BUDGET} />
-			<PeriodAnalytics period={period} />
-			<div className='flex w-full items-end justify-between'>
-				<div className='flex flex-col justify-start'>
-					<p className='eyebrow items-start'>
-						{pluralLabel(limits.length, ['категория', 'категории', 'категорий'])}
-					</p>
-					<h1 className='text-[19px] tracking-[-.03em]'>Ваши лимиты</h1>
+		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
+			<header className='flex shrink-0 flex-col gap-4 pb-4'>
+				<FamilyPagesHeader
+					eyebrow='Месячный лимит'
+					title='Бюджет'
+					userName={user.user_metadata.name}
+				/>
+				<PeriodHeader period={period} tab={BUDGET} />
+			</header>
+
+			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
+				<PeriodAnalytics period={period} />
+				<div className='flex w-full items-end justify-between'>
+					<div className='flex flex-col justify-start'>
+						<p className='eyebrow items-start'>
+							{pluralLabel(limits.length, ['категория', 'категории', 'категорий'])}
+						</p>
+						<h1 className='text-[19px] tracking-[-.03em]'>Ваши лимиты</h1>
+					</div>
+					<AddNewLimitButton limits={limits} period={period} />
 				</div>
-				<AddNewLimitButton limits={limits} period={period} />
-			</div>
 
-			<div>
-				{limits.map((limit) => {
-					const category = {
-						id: limit.categoryId,
-						name: limit.categories.name,
-						icon: limit.categories.icon,
-						type: limit.categories.type,
-					};
+				<div>
+					{limits.map((limit) => {
+						const category = {
+							id: limit.categoryId,
+							name: limit.categories.name,
+							icon: limit.categories.icon,
+							type: limit.categories.type,
+						};
 
-					return (
-						<LimitCard
-							key={limit.id}
-							category={category}
-							limit={String(limit?.amount)}
-							spent={limit.spent}
-							limitId={limit.id}
-						/>
-					);
-				})}
+						return (
+							<LimitCard
+								key={limit.id}
+								category={category}
+								limit={String(limit?.amount)}
+								spent={limit.spent}
+								limitId={limit.id}
+							/>
+						);
+					})}
+				</div>
 			</div>
 		</main>
 	);

@@ -57,14 +57,18 @@ async function ActivityContent({
 	const grouped = groupTransaction(transactions);
 
 	return (
-		<main className='flex flex-col gap-4 px-4'>
-			<FamilyPagesHeader
-				eyebrow='Все транзакции'
-				title='Активность'
-				userName={user.user_metadata.name}
-			/>
-			<PeriodHeader period={period} tab={ACTIVITY} />
-			<ActivityList transactions={grouped} />
+		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
+			<header className='flex shrink-0 flex-col gap-4 pb-4'>
+				<FamilyPagesHeader
+					eyebrow='Все транзакции'
+					title='Активность'
+					userName={user.user_metadata.name}
+				/>
+				<PeriodHeader period={period} tab={ACTIVITY} />
+			</header>
+			<div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-4'>
+				<ActivityList transactions={grouped} />
+			</div>
 		</main>
 	);
 }

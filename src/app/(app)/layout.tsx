@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
 								<Suspense fallback={null}>
 									<CategoriesSlot>
-										<div className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-4'>
+										<div className='flex min-h-0 flex-1 flex-col overflow-y-auto pt-4'>
 											{children}
 										</div>
 
