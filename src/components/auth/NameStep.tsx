@@ -3,9 +3,9 @@
 import { Check, ChevronRight, UsersRound, X } from 'lucide-react';
 import TextField from '@/components/ui/TextField';
 import Button from '@/components/ui/Button';
-import { StepHeader } from '@/components/StepHeader';
 import { ScreenHeading } from '@/components/ScreenHeading';
 import { signUpFields } from '@/lib/auth-schema';
+import { AuthStepChrome } from '@/components/auth/AuthStepChrome';
 
 type PROPS = {
 	setStepAction: (value: number) => void;
@@ -27,15 +27,7 @@ export function NameStep({
 	return (
 		<div className='flex h-full w-full flex-col justify-between'>
 			<div>
-				<div className='mb-8'>
-					<div className='mb-4 flex items-center gap-x-2'>
-						<div className='brand-mark h-[37px] w-[37px] rounded-[12px]'>
-							<span>F</span>
-						</div>
-						<span>Семейный бюджет</span>
-					</div>
-					<StepHeader step={1} />
-				</div>
+				<AuthStepChrome step={1} />
 				<ScreenHeading
 					eyebrow='ВАШ ПРОФИЛЬ'
 					title='Каким вас должен видеть ваш партнёр?'
@@ -93,7 +85,7 @@ export function NameStep({
 						) : null
 					}
 				/>
-				{error && <p className='text-sm text-red-400'>{error}</p>}
+				{error && <p className='text-danger text-sm'>{error}</p>}
 				<Button type='submit'>
 					Дальше <ChevronRight className='size-4' />
 				</Button>

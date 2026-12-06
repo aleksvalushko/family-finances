@@ -41,31 +41,33 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 	}
 
 	return (
-		<div>
-			<Tabs
-				value={draft.mode}
-				defaultValue={MONTH}
-				onValueChange={(value) => {
-					setDraft((prev) => snap({ mode: value as PERIOD_MODE, date: prev.date }));
-				}}>
-				<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
-					{!monthOnly && <TabsTrigger value={DAY}>День</TabsTrigger>}
-					<TabsTrigger value={MONTH}>Месяц</TabsTrigger>
-					{!monthOnly && <TabsTrigger value={YEAR}>Год</TabsTrigger>}
-				</TabsList>
-				<TabsContent value={DAY}>
-					<PeriodDayPicker draft={draft} onChangeAction={setDraft} />
-				</TabsContent>
-				<TabsContent value={MONTH}>
-					<PeriodMonthPicker draft={draft} onChangeAction={setDraft} />
-				</TabsContent>
-				<TabsContent value={YEAR}>
-					<PeriodYearPicker draft={draft} onChangeAction={setDraft} />
-				</TabsContent>
-			</Tabs>
+		<div className='flex min-h-0 flex-col'>
+			<div className='min-h-0 flex-1 overflow-y-auto'>
+				<Tabs
+					value={draft.mode}
+					defaultValue={MONTH}
+					onValueChange={(value) => {
+						setDraft((prev) => snap({ mode: value as PERIOD_MODE, date: prev.date }));
+					}}>
+					<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
+						{!monthOnly && <TabsTrigger value={DAY}>День</TabsTrigger>}
+						<TabsTrigger value={MONTH}>Месяц</TabsTrigger>
+						{!monthOnly && <TabsTrigger value={YEAR}>Год</TabsTrigger>}
+					</TabsList>
+					<TabsContent value={DAY}>
+						<PeriodDayPicker draft={draft} onChangeAction={setDraft} />
+					</TabsContent>
+					<TabsContent value={MONTH}>
+						<PeriodMonthPicker draft={draft} onChangeAction={setDraft} />
+					</TabsContent>
+					<TabsContent value={YEAR}>
+						<PeriodYearPicker draft={draft} onChangeAction={setDraft} />
+					</TabsContent>
+				</Tabs>
+			</div>
 			<div className='border-input-border mt-5 flex flex-row items-center justify-between gap-8 border-t-2 pt-5'>
 				<div className='flex flex-col'>
-					<span className='text-[9px] font-bold tracking-[.12em] text-[#5d6c80]'>Выбрано</span>
+					<span className='text-muted-fg text-[9px] font-bold tracking-[.12em]'>Выбрано</span>
 					<span className='text-[12px]'>{periodLabel(draft).title}</span>
 				</div>
 				<Button type='button' className='w-[60%]' disabled={isPending} onClick={choosePeriod}>

@@ -27,28 +27,36 @@ export function PeriodHeader({ period, tab }: PROPS) {
 	}
 
 	return (
-		<div className='border-input-border flex flex-row items-center gap-4 rounded-[15px] border bg-[#0d1928] p-[0_5px]'>
+		<div className='border-input-border bg-surface-1 tablet:w-[350px] flex flex-row items-center gap-4 rounded-[15px] border p-[0_5px]'>
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#cbd5e2] shadow-none disabled:bg-transparent'
+				variant='ghost'
+				size='icon'
+				className='text-muted-fg w-[44px] disabled:bg-transparent'
 				disabled={isPending}
 				onClick={() => go(-1)}>
 				<ChevronLeft className='size-5' />
 			</Button>
 			{isPending ? (
-				<ButtonLoader />
+				<div className='flex h-[50px] w-full items-center'>
+					<ButtonLoader />
+				</div>
 			) : (
 				<Button
 					type='button'
-					className='flex flex-col justify-center gap-0 bg-transparent text-[#cbd5e2] shadow-none'
+					variant='soft'
+					size='auto'
+					className='text-muted-fg flex h-[50px] flex-col justify-center gap-0'
 					onClick={openChoose}>
 					<span className='text-bold text-[15px]'>{title}</span>
-					<span className='text-[9px] font-bold tracking-[.08em] text-[#66768a]'>{modeLabel}</span>
+					<span className='text-muted-fg text-[9px] font-bold tracking-[.08em]'>{modeLabel}</span>
 				</Button>
 			)}
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#cbd5e2] shadow-none disabled:bg-transparent'
+				variant='ghost'
+				size='icon'
+				className='text-muted-fg w-[44px] disabled:bg-transparent'
 				disabled={isPending}
 				onClick={() => go(1)}>
 				<ChevronRight className='size-5' />

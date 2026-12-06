@@ -3,17 +3,23 @@ import { twMerge } from 'tailwind-merge';
 import { cva, VariantProps } from 'class-variance-authority';
 
 const buttonVariants = cva(
-	'inline-flex cursor-pointer items-center justify-center gap-[7px] rounded-[15px] text-[13px] font-extrabold disabled:cursor-not-allowed disabled:opacity-50',
+	'inline-flex cursor-pointer items-center gap-[7px] disabled:cursor-not-allowed disabled:opacity-50',
 	{
 		variants: {
 			variant: {
 				default:
-					'bg-button text-black shadow-[0_9px_24px_#2dd4bf2e] disabled:bg-[#253442] disabled:text-[#647386] disabled:shadow-none',
-				ghost: 'bg-transparent text-foreground shadow-none hover:bg-muted',
+					'justify-center rounded-[15px] bg-button text-[13px] font-extrabold text-black shadow-button-sm disabled:bg-surface-2 disabled:text-muted-fg disabled:shadow-none',
+				ghost:
+					// остальное прозрачное: ячейки сетки, стрелки, «удалить», «добавить лимит», keypad
+					'justify-center rounded-[15px] bg-transparent text-[13px] font-extrabold text-foreground shadow-none hover:bg-muted',
+				soft:
+					// analytics (и похожие «кнопки-карточки» с контентом слева и стрелкой справа)
+					'justify-between rounded-[18px] bg-transparent text-foreground shadow-none',
 			},
 			size: {
 				default: 'h-[52px] w-full px-[17px]',
 				icon: 'size-8 w-auto rounded-[10px] p-0',
+				auto: 'h-auto w-full',
 			},
 		},
 		defaultVariants: {

@@ -33,9 +33,12 @@ export function TransactionRow({
 	}
 
 	function getTransactionTime(date: string): string {
-		const hours = new Date(date).getHours();
-		const minutes = new Date(date).getMinutes();
-		return `${hours < 10 ? '0' + hours : hours}:${minutes < 10 ? '0' + minutes : minutes}`;
+		return new Intl.DateTimeFormat('ru-RU', {
+			hour: '2-digit',
+			minute: '2-digit',
+			hour12: false,
+			timeZone: 'Europe/Minsk',
+		}).format(new Date(date));
 	}
 
 	function updateTransaction() {
@@ -78,12 +81,12 @@ export function TransactionRow({
 				trailingActions={
 					<TrailingActions>
 						<SwipeAction onClick={updateTransaction}>
-							<span className='flex h-full w-[71px] items-center !justify-center border-b bg-[#1b5660] text-white'>
+							<span className='bg-swipe-edit flex h-full w-[71px] items-center !justify-center border-b text-white'>
 								<Pencil className='size-5' />
 							</span>
 						</SwipeAction>
 						<SwipeAction onClick={removeTransaction}>
-							<span className='flex h-full w-[71px] items-center !justify-center border-b bg-[#9d3544] text-white'>
+							<span className='bg-swipe-delete flex h-full w-[71px] items-center !justify-center border-b text-white'>
 								<Trash className='size-5' />
 							</span>
 						</SwipeAction>
@@ -92,15 +95,15 @@ export function TransactionRow({
 				<div
 					onPointerDown={onPointerDown}
 					onPointerUp={onPointerUp}
-					className='flex h-[70px] w-full items-center justify-between border-b bg-[#111f30] px-[10px] py-[14px]'>
+					className='border-input-border flex h-[70px] w-full items-center justify-between border-b bg-transparent px-[10px] py-[14px]'>
 					<div className='flex flex-row items-center gap-[2px]'>
 						<div
-							className={`grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === 'income' ? 'text-button bg-button/10' : 'bg-[#192a3d] text-[#8fa2b8]'}`}>
+							className={`grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === 'income' ? 'text-button bg-button/10' : 'bg-surface-2 text-muted-fg'}`}>
 							<CategoryIcon name={transaction.categories?.icon} className='size-4' />
 						</div>
 						<div className='ml-[12px] flex flex-col'>
 							<span className='text-[13px] font-semibold'>{transaction.categories?.name}</span>
-							<span className='text-[11px] text-[#718095]'>{transaction.note}</span>
+							<span className='text-muted-fg text-[11px]'>{transaction.note}</span>
 						</div>
 					</div>
 					<div className='ml-[12px] flex flex-col items-end'>
@@ -108,7 +111,7 @@ export function TransactionRow({
 							className={`text-[13px] font-semibold ${transaction.type === 'income' ? 'text-button' : ''}`}>
 							{getAmount(amount, transaction.type)}
 						</span>
-						<time dateTime={transaction.created_at} className='text-[11px] text-[#718095]'>
+						<time dateTime={transaction.created_at} className='text-muted-fg text-[11px]'>
 							{getTransactionTime(transaction.created_at)}
 						</time>
 					</div>

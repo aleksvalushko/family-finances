@@ -59,7 +59,7 @@ export function ZeroStep({
 					value={password}
 					onChange={(event) => setPasswordAction(event.target.value)}
 				/>
-				{error && <p className='text-[12px] text-red-400'>{error}</p>}
+				{error && <p className='text-danger text-[12px]'>{error}</p>}
 
 				<Button type='submit'>
 					Зарегистрироваться <ChevronRight className='size-4' />
@@ -67,7 +67,7 @@ export function ZeroStep({
 
 				<p className='text-label mt-[20px] text-[11px]'>
 					Уже есть аккаунт?{' '}
-					<Link href='/login' className='font-bold text-teal-300 hover:text-teal-500'>
+					<Link href='/login' className='text-button hover:text-button font-bold'>
 						Войти
 					</Link>
 				</p>

@@ -44,7 +44,8 @@ export function PeriodYearPicker({ draft, onChangeAction }: PROPS) {
 						<Button
 							key={year}
 							type='button'
-							className={`calendar-month-grid shadow-none ${isActive ? 'active' : ''}`}
+							variant='ghost'
+							className={`calendar-month-grid ${isActive ? 'active' : ''}`}
 							onClick={() =>
 								onChangeAction({
 									mode: YEAR,

@@ -7,9 +7,10 @@ import { groupTransaction } from '@/lib/group-transactions';
 import { mapTransactions } from '@/lib/transactions';
 import { ActivityList } from '@/components/activity/ActivityList';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import { PeriodHeader } from '@/components/activity/PeriodHeader';
+import { PeriodHeader } from '@/components/PeriodHeader';
 import { ActivityFallback } from '@/app/(app)/activity/ActivityFallback';
 import { ACTIVITY } from '@/constants';
+import { PageShell } from '@/components/PageShell';
 
 async function ActivityContent({
 	searchParams,
@@ -57,21 +58,19 @@ async function ActivityContent({
 	const grouped = groupTransaction(transactions);
 
 	return (
-		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
-			<header className='flex shrink-0 flex-col gap-4 pb-4'>
-				<FamilyPagesHeader
-					eyebrow='Все транзакции'
-					title='Активность'
-					userName={user.user_metadata.name}
-				/>
-				<PeriodHeader period={period} tab={ACTIVITY} />
-			</header>
-			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
-				<div className='flex flex-col gap-4 px-3 pb-4'>
-					<ActivityList transactions={grouped} />
+		<PageShell
+			header={
+				<div className='flex flex-col gap-4'>
+					<FamilyPagesHeader
+						eyebrow='Все транзакции'
+						title='Активность'
+						userName={user.user_metadata.name}
+					/>
+					<PeriodHeader period={period} tab={ACTIVITY} />
 				</div>
-			</div>
-		</main>
+			}>
+			<ActivityList transactions={grouped} />
+		</PageShell>
 	);
 }
 

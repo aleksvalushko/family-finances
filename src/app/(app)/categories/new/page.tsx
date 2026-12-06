@@ -47,7 +47,7 @@ export default function NewCategory() {
 					<h2 className='mt-[13px] mb-[2px] tracking-[-.03em] text-[1ppx]'>
 						{categoryName || 'Название категории'}
 					</h2>
-					<p className='m-0 text-[10px] text-[#718095]'>Категория вашего семейного бюджета</p>
+					<p className='text-muted-fg m-0 text-[10px]'>Категория вашего семейного бюджета</p>
 				</div>
 				<div className='mt-[14px] shrink-0'>
 					<TextField
@@ -80,7 +80,7 @@ export default function NewCategory() {
 						<p className='eyebrow'>Иконка</p>
 						<h2 className='text-[18px] tracking-[-.03em]'>Выберите иконку</h2>
 					</div>
-					<span className='text-[9px] text-[#5f6f84]'>Нажмите, чтобы выбрать</span>
+					<span className='text-muted-fg text-[9px]'>Нажмите, чтобы выбрать</span>
 				</div>
 				<div className='icon-picker min-h-0 flex-1 overflow-y-auto'>
 					{(Object.keys(categoryIcons) as CategoryIconName[]).map((name) => {
@@ -90,7 +90,7 @@ export default function NewCategory() {
 							<button
 								key={name}
 								type='button'
-								className={`icon-picker-button ${selected ? 'text-button border-button bg-[#2dd4bf1a]' : ''}`}
+								className={`icon-picker-button ${selected ? 'text-button border-button bg-button/20' : ''}`}
 								onClick={() => setSelectedIcon(name)}>
 								<Icon className='size-6' />
 								{selected && (
@@ -105,7 +105,7 @@ export default function NewCategory() {
 				<Button type='submit' disabled={!categoryName || !selectedIcon}>
 					Сохранить категорию <Check className='size-4' />
 				</Button>
-				<p className='mt-[10px] text-center text-[9px] text-[#536277]'>
+				<p className='text-muted-fg mt-[10px] text-center text-[9px]'>
 					Эта кактегория будет доступнка для всех членов семьи.
 				</p>
 			</div>

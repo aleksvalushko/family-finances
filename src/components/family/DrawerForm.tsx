@@ -65,7 +65,7 @@ export function DrawerForm({
 
 		if (result?.error) {
 			removeOptimistic(id);
-			console.error(result.error); // потом можно заменить на текст в UI
+			console.error(result.error);
 		}
 	}
 

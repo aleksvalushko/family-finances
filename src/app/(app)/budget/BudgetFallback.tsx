@@ -13,7 +13,7 @@ export function BudgetFallback() {
 			</div>
 
 			{/* как PeriodHeader */}
-			<div className='border-input-border flex h-[52px] items-center justify-between rounded-[15px] border bg-[#0d1928] px-3'>
+			<div className='border-input-border bg-surface-1 flex h-[52px] items-center justify-between rounded-[15px] border px-3'>
 				<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
 				<div className='flex flex-col items-center gap-1'>
 					<div className='h-4 w-28 animate-pulse rounded bg-white/20' />
@@ -48,7 +48,7 @@ export function BudgetFallback() {
 				{[0, 1].map((row) => (
 					<div
 						key={row}
-						className='border-input-border h-[112px] rounded-[15px] border bg-[#0d1928] p-3'>
+						className='border-input-border bg-surface-1 h-[112px] rounded-[15px] border p-3'>
 						<div className='flex items-center gap-2'>
 							<div className='h-10 w-10 animate-pulse rounded-lg bg-white/10' />
 							<div className='flex flex-col gap-1'>
@@ -62,7 +62,7 @@ export function BudgetFallback() {
 						<div className='mt-3'>
 							<div className='h-3 w-full animate-pulse rounded bg-white/10' />
 
-							<div className='mt-2 flex items-center justify-between text-[10px] text-[#718296]'>
+							<div className='text-muted-fg mt-2 flex items-center justify-between text-[10px]'>
 								<div className='h-3 w-10 animate-pulse rounded bg-white/10' />
 								<div className='h-3 w-10 animate-pulse rounded-lg bg-white/10' />
 							</div>

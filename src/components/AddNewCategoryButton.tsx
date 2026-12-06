@@ -17,7 +17,7 @@ export function AddNewCategoryButton() {
 		<Link
 			href='/categories/new'
 			onClick={close}
-			className='mt-4 flex items-center justify-between gap-[7px] text-[9px] text-[#66768b]'>
+			className='text-muted-fg mt-4 flex items-center justify-between gap-[7px] text-[9px]'>
 			<div className='flex items-center gap-x-2'>
 				<span className='border-button/20 text-button flex h-[25px] w-[25px] items-center justify-center rounded-[8px] border border-dashed'>
 					<Plus className='size-3' />
