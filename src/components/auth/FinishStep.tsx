@@ -2,10 +2,10 @@
 
 import TextField from '@/components/ui/TextField';
 import Button from '@/components/ui/Button';
-import { StepHeader } from '@/components/StepHeader';
 import { ScreenHeading } from '@/components/ScreenHeading';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { ChevronRight, Home, UsersRound } from 'lucide-react';
+import { AuthStepChrome } from '@/components/auth/AuthStepChrome';
 
 type PROPS = {
 	finishAction: string | ((formData: FormData) => void | Promise<void>) | undefined;
@@ -17,15 +17,7 @@ export function FinishStep({ finishAction, setFamilyNameAction, error }: PROPS) 
 	return (
 		<div className='flex h-full w-full flex-col'>
 			<div className='mb-10'>
-				<div className='mb-8'>
-					<div className='mb-4 flex items-center gap-x-2'>
-						<div className='brand-mark h-[37px] w-[37px] rounded-[12px]'>
-							<span>F</span>
-						</div>
-						<span>Семейный бюджет</span>
-					</div>
-					<StepHeader step={2} />
-				</div>
+				<AuthStepChrome step={2} />
 				<ScreenHeading
 					title='Создайте свое семейное пространство'
 					subtitle='Держите семейные расходы в тайне, сделайте их прозрачными и согласованными.'
@@ -54,7 +46,7 @@ export function FinishStep({ finishAction, setFamilyNameAction, error }: PROPS) 
 								placeholder='Ивановы'
 								onChange={(event) => setFamilyNameAction(event.target.value)}
 							/>
-							{error && <p className='text-sm text-red-400'>{error}</p>}
+							{error && <p className='text-danger text-sm'>{error}</p>}
 							<Button type='submit'>
 								Создать семью <ChevronRight className='size-4' />
 							</Button>
@@ -72,7 +64,7 @@ export function FinishStep({ finishAction, setFamilyNameAction, error }: PROPS) 
 						</div>
 						<form action={finishAction} className='auth-form'>
 							<TextField label='Код приглашения' name='code' placeholder='560493' />
-							{error && <p className='text-sm text-red-400'>{error}</p>}
+							{error && <p className='text-danger text-sm'>{error}</p>}
 							<Button type='submit'>
 								Войти в семью <ChevronRight className='size-4' />
 							</Button>

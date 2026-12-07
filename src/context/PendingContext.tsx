@@ -18,7 +18,7 @@ export function PendingProvider({ children }: { children: ReactNode }) {
 		<PendingContext.Provider value={run}>
 			{children}
 			{isPending && (
-				<div className='fixed inset-0 z-50 grid place-items-center bg-[#08111e]/70'>
+				<div className='bg-background/70 fixed inset-0 z-50 grid place-items-center'>
 					<Loader2 className='text-button size-8 animate-spin' />
 				</div>
 			)}

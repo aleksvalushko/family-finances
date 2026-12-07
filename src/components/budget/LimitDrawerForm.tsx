@@ -1,7 +1,6 @@
 import { BUDGET_LIMIT_DRAFT, BUDGET_LIMIT_TYPE } from '@/types';
 import { useCategories } from '@/context/CategoriesContext';
 import TextField from '@/components/ui/TextField';
-import { CategoryIcon } from '@/lib/category-icons';
 import { Check } from 'lucide-react';
 import Button from '../ui/Button';
 import { getRange, PERIOD } from '@/lib/period';
@@ -10,6 +9,7 @@ import { useState } from 'react';
 import { createBudgetLimit, deleteBudgetLimit, updateBudgetLimit } from '@/app/(app)/actions';
 import { CURRENCY } from '@/lib/money';
 import { LimitCard } from '@/components/budget/LimitCard';
+import { CategoryPicker } from '@/components/CategoryPicker';
 
 const START_LIMIT = 300;
 const MAX_LIMIT_NUMBER = 10000;
@@ -92,54 +92,36 @@ export function LimitDrawerForm({
 	return (
 		<div>
 			<div className='m-[19px_2px_7px] flex items-center justify-between'>
-				<span className='text-[9px] font-bold tracking-[.12em] text-[#65758a] uppercase'>
+				<span className='text-muted-fg text-[9px] font-bold tracking-[.12em] uppercase'>
 					Категория
 				</span>
-				<span className='text-[9px] text-[#536277]'>Выберите одну</span>
+				<span className='text-muted-fg text-[9px]'>Выберите одну</span>
 			</div>
-			<div className='grid max-h-150 grid-cols-6 gap-2 overflow-y-auto'>
-				{categories.map((item) => {
-					const active = item.id === category?.id;
-					const establishedLimit = limits.find((elem) => elem?.categoryId === item.id);
-
-					return (
-						<Button
-							key={item.name}
-							type='button'
-							onClick={() => {
-								setCategory(item);
-								setLimitError('');
-								const found = limits.find((l) => l.categoryId === item.id);
-								setLimit(found ? String(found.amount) : String(MAX_LIMIT_NUMBER));
-							}}
-							className={`relative flex h-[65px] flex-col bg-transparent p-[2px] shadow-none ${active ? 'text-button' : 'text-[#66768b]'}`}>
-							<span
-								className={`flex h-[45px] w-[45px] items-center justify-center rounded-[12px] border ${active ? 'border-button bg-button/10' : 'border-input-border'}`}>
-								<CategoryIcon name={item.icon} className='size-5' />
-							</span>
-							{establishedLimit && (
-								<Check
-									className={`absolute top-1.5 right-2 size-2 rounded-full ${active ? 'text-button bg-[#2dd4bf29]' : 'bg-label text-input'}`}
-								/>
-							)}
-							<span className='text-[8px]'>{item.name}</span>
-						</Button>
-					);
-				})}
-			</div>
+			<CategoryPicker
+				categories={categories}
+				selectedId={category?.id}
+				markedIds={limits.map((l) => l.categoryId)}
+				className='max-h-150 overflow-y-auto'
+				onSelectAction={(item) => {
+					setCategory(item);
+					setLimitError('');
+					const found = limits.find((l) => l.categoryId === item.id);
+					setLimit(found ? String(found.amount) : String(MAX_LIMIT_NUMBER));
+				}}
+			/>
 			<div className='mt-[14px] flex flex-col items-center justify-center text-center'>
-				<span className='text-[9px] font-bold tracking-[.15em] text-[#607086] uppercase'>
+				<span className='text-muted-fg text-[9px] font-bold tracking-[.15em] uppercase'>
 					Месячный лимит
 				</span>
 				<div className='flex w-[200px] items-center justify-center'>
 					<TextField
-						className='w-[130px] border-none bg-transparent text-right text-[37px] font-semibold tracking-[-.05em] text-[#f3f7fa] shadow-none'
+						className='text-foreground w-[130px] border-none bg-transparent text-right text-[37px] font-semibold tracking-[-.05em] shadow-none'
 						name='limit'
 						type='text'
 						inputMode='decimal'
 						value={limit}
 						error={limitError}
-						suffix={<span className='text-[21px] text-[#718095]'>{CURRENCY}</span>}
+						suffix={<span className='text-muted-fg text-[21px]'>{CURRENCY}</span>}
 						onChange={(e) => onLimitChange(e.target.value)}
 					/>
 				</div>
@@ -178,7 +160,7 @@ export function LimitDrawerForm({
 			{existingLimit && (
 				<Button
 					type='button'
-					className='mt-[5px] h-fit bg-transparent text-[10px] font-bold text-[#fb7185] shadow-none'
+					className='text-danger mt-[5px] h-fit bg-transparent text-[10px] font-bold shadow-none'
 					disabled={!!limitError || +limit <= 0}
 					onClick={onDelete}>
 					Удалить лимит

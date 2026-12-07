@@ -41,7 +41,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
 				</Button>
 				<p className='text-label mt-[20px] text-[11px]'>
 					Нет аккаунта?{' '}
-					<Link href='/register' className='font-bold text-teal-300 hover:text-teal-500'>
+					<Link href='/register' className='text-button hover:text-button font-bold'>
 						Зарегистрироваться
 					</Link>
 				</p>
@@ -53,5 +53,5 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
 async function AuthError({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
 	const { error } = await searchParams;
 	if (!error) return null;
-	return <p className='text-sm text-red-400'>{error}</p>;
+	return <p className='text-danger text-sm'>{error}</p>;
 }

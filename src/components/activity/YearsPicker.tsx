@@ -13,14 +13,18 @@ export function YearsPicker({ label, onChangeYearAction }: PROPS) {
 		<div className='flex flex-row items-center justify-between'>
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#78879b] shadow-none'
+				variant='ghost'
+				size='icon'
+				className='text-muted-fg w-[44px]'
 				onClick={() => onChangeYearAction(-1)}>
 				<ChevronLeft className='size-5' />
 			</Button>
 			<span>{label}</span>
 			<Button
 				type='button'
-				className='w-[44px] bg-transparent p-0 text-[#78879b] shadow-none'
+				variant='ghost'
+				size='icon'
+				className='text-muted-fg w-[44px]'
 				onClick={() => onChangeYearAction(1)}>
 				<ChevronRight className='size-5' />
 			</Button>

@@ -39,26 +39,26 @@ export function HomeBalanceCard({
 	const balance = income - expense;
 
 	return (
-		<div className='balance-card'>
+		<div className='balance-card tablet:h-full tablet:flex-1 tablet:justify-center justify-between'>
 			<div className='flex flex-col'>
-				<span className='mb-[5px] text-[13px] text-[#8e9aac]'>Месячный баланс</span>
+				<span className='text-muted-fg mb-[5px] text-[13px]'>Месячный баланс</span>
 				<h2 className='text-[42px] font-semibold tracking-[-.055em]'>
 					{formatMoneyNumber(balance)}
-					<span className='ml-2 text-[25px] text-[#99a7b8]'>{CURRENCY}</span>
+					<span className='text-muted-fg ml-2 text-[25px]'>{CURRENCY}</span>
 				</h2>
 			</div>
 			<div className='border-input-border mt-[23px] flex flex-row gap-12 border-t pt-[18px]'>
 				<div>
 					<div className='flex items-center gap-x-1'>
 						<span className='meta-dot income-dot'></span>
-						<span className='text-[11px] text-[#77869a]'>Доход</span>
+						<span className='text-muted-fg text-[11px]'>Доход</span>
 					</div>
 					<span className='mt-[2px] text-[13px]'>{formatMoney(income)}</span>
 				</div>
 				<div>
 					<div className='flex items-center gap-x-1'>
 						<span className='meta-dot expense-dot'></span>
-						<span className='text-[11px] text-[#77869a]'>Расход</span>
+						<span className='text-muted-fg text-[11px]'>Расход</span>
 					</div>
 					<span className='mt-[2px] text-[13px]'>{formatMoney(expense)}</span>
 				</div>

@@ -19,7 +19,9 @@ export async function FamilyPagesHeader({
 			</div>
 			<Button
 				type='button'
-				className='bg-avatar border-brand-border relative h-[44px] w-[44px] rounded-full border text-[12px] font-bold text-[#c9fff8]'>
+				variant='ghost'
+				size='icon'
+				className='bg-avatar border-brand-border text-foreground relative h-[44px] w-[44px] rounded-full border text-[12px] font-bold'>
 				{userName ? getShortName(userName) : '?'}
 				<span className='avatar-dot'></span>
 			</Button>

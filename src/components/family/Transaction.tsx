@@ -4,9 +4,9 @@ import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
 import { useCategories } from '@/context/CategoriesContext';
-import { CategoryIcon } from '@/lib/category-icons';
 import { CURRENCY } from '@/lib/money';
 import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
+import { CategoryPicker } from '@/components/CategoryPicker';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -69,28 +69,14 @@ export function Transaction({
 				<p className='eyebrow'>СУММА</p>
 				<div className='text-[39px] font-semibold tracking-[.05em]'>
 					<span>{raw}</span>
-					<span className='ml-[7px] text-[22px] text-[#718095]'>{CURRENCY}</span>
+					<span className='text-muted-fg ml-[7px] text-[22px]'>{CURRENCY}</span>
 				</div>
 			</div>
-			<div className='grid grid-cols-6 gap-2'>
-				{categories.map((item) => {
-					const active = item.id === categoryId;
-
-					return (
-						<Button
-							key={item.name}
-							type='button'
-							onClick={() => setCategoryIdAction(item.id)}
-							className={`flex h-[65px] flex-col bg-transparent p-[2px] shadow-none ${active ? 'text-button' : 'text-[#66768b]'}`}>
-							<span
-								className={`flex h-[45px] w-[45px] items-center justify-center rounded-[12px] border ${active ? 'border-button bg-button/10' : 'border-input-border'}`}>
-								<CategoryIcon name={item.icon} className='size-5' />
-							</span>
-							<span className='text-[8px]'>{item.name}</span>
-						</Button>
-					);
-				})}
-			</div>
+			<CategoryPicker
+				categories={categories}
+				selectedId={categoryId}
+				onSelectAction={(item) => setCategoryIdAction(item.id)}
+			/>
 			<AddNewCategoryButton />
 			<div className='mt-[14px]'>
 				<TextField
@@ -113,7 +99,9 @@ export function Transaction({
 					<Button
 						key={key}
 						type='button'
-						className='h-[38px] rounded-[10px] bg-transparent text-[22px] text-[#d9e0e9] shadow-none'
+						variant='ghost'
+						size='auto'
+						className='text-foreground h-[38px] rounded-[10px] text-[22px]'
 						onClick={() => press(key)}>
 						{key === 'back' ? <Delete className='size-7' /> : key}
 					</Button>

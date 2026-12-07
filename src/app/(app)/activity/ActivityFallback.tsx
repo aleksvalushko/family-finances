@@ -13,7 +13,7 @@ export function ActivityFallback() {
 			</div>
 
 			{/* как PeriodHeader */}
-			<div className='border-input-border flex h-[52px] items-center justify-between rounded-[15px] border bg-[#0d1928] px-3'>
+			<div className='border-input-border bg-surface-1 flex h-[52px] items-center justify-between rounded-[15px] border px-3'>
 				<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
 				<div className='flex flex-col items-center gap-1'>
 					<div className='h-4 w-28 animate-pulse rounded bg-white/20' />

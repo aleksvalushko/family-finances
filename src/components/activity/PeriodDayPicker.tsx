@@ -1,7 +1,7 @@
 'use client';
 
 import { PERIOD } from '@/lib/period';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar } from '@/components/ui/Calendar';
 import { ru } from 'date-fns/locale/ru';
 import { DAY } from '@/constants';
 import { format } from 'date-fns';

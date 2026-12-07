@@ -29,11 +29,7 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 	const limitWidth = useMemo(() => width(+localLimit, localSpent), [localLimit, localSpent]);
 
 	const textColor =
-		limitTone === 'ok'
-			? 'text-[#2dd4bf]'
-			: limitTone === 'warn'
-				? 'text-[#eab308]'
-				: 'text-[#f87171]';
+		limitTone === 'ok' ? 'text-button' : limitTone === 'warn' ? 'text-warn' : 'text-danger';
 
 	return (
 		<div
@@ -48,12 +44,12 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 			}}>
 			<div className='flex items-center gap-2'>
 				<span
-					className={`flex h-[41px] w-[41px] items-center justify-center rounded-[13px] bg-[#192a3d] text-[#34d399] ${textColor}`}>
+					className={`bg-surface-2 text-button flex h-[41px] w-[41px] items-center justify-center rounded-[13px] ${textColor}`}>
 					<CategoryIcon name={category?.icon} className='size-5' />
 				</span>
 				<div className='flex flex-col'>
 					<span className='text-[11px] font-bold'>{category?.name ?? '—'}</span>
-					<span className='text-[9px] text-[#617187]'>Обновляется каждый месяц</span>
+					<span className='text-muted-fg text-[9px]'>Обновляется каждый месяц</span>
 				</div>
 				<span className='ml-auto flex gap-1 text-[12px] font-bold'>
 					<span>{localLimit}</span>
@@ -61,20 +57,16 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 				</span>
 			</div>
 			<div className='mt-3'>
-				<div className='h-[6px] w-full overflow-hidden rounded-full bg-[#1a2a3d]'>
+				<div className='bg-surface-2 h-[6px] w-full overflow-hidden rounded-full'>
 					<div
 						className={`h-full rounded-full transition-[width] duration-300 ${
-							limitTone === 'ok'
-								? 'bg-[#2dd4bf]'
-								: limitTone === 'warn'
-									? 'bg-[#eab308]'
-									: 'bg-[#f87171]'
+							limitTone === 'ok' ? 'bg-button' : limitTone === 'warn' ? 'bg-warn' : 'bg-danger'
 						}`}
 						style={{ width: `${limitWidth}%` }}
 					/>
 				</div>
 
-				<div className='mt-2 flex items-center justify-between text-[10px] text-[#718296]'>
+				<div className='text-muted-fg mt-2 flex items-center justify-between text-[10px]'>
 					<span>
 						Потрачено {spent} {CURRENCY}
 					</span>

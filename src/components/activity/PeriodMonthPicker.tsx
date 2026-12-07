@@ -86,7 +86,8 @@ export function PeriodMonthPicker({ draft, onChangeAction }: PROPS) {
 						<Button
 							key={monthIndex}
 							type='button'
-							className={`calendar-month-grid shadow-none ${isActive ? 'active' : ''}`}
+							variant='ghost'
+							className={`calendar-month-grid ${isActive ? 'active' : ''}`}
 							onClick={() => onChangeAction(onChange(monthIndex))}>
 							<span className='text-[11px] font-bold'>{title}</span>
 							<span className='text-[8px] font-medium'>{sum === 0 ? '—' : formatMoney(sum)}</span>

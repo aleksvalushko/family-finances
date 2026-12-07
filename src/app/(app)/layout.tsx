@@ -1,5 +1,5 @@
 import { ReactNode, Suspense } from 'react';
-import { BottomNav } from '@/components/BottomNav';
+import { AppNav } from '@/components/AppNav';
 import { AddButton } from '@/components/AddButton';
 import { getCategories } from '@/app/(app)/actions';
 import { connection } from 'next/server';
@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 											{children}
 										</div>
 
-										<BottomNav />
+										<AppNav />
 									</CategoriesSlot>
 								</Suspense>
 							</AppShell>

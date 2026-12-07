@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { getRange, isFuturePeriod, parsePeriod, periodComparisonCopy, shift } from '@/lib/period';
-import { PeriodHeader } from '@/components/activity/PeriodHeader';
+import { PeriodHeader } from '@/components/PeriodHeader';
 import { getExpenseBreakdown } from '@/app/(app)/actions';
 import { ANALYTICS } from '@/constants';
 import BackButton from '@/components/BackButton';
@@ -10,6 +10,8 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
 import { CURRENCY, formatMoneyNumber } from '@/lib/money';
 import { AnalyticsFallback } from '@/app/(app)/budget/analytics/AnalyticsFallback';
+import { PageShell } from '@/components/PageShell';
+import { SectionHeading } from '@/components/SectionHeading';
 
 async function AnalyticsContent({
 	searchParams,
@@ -52,86 +54,79 @@ async function AnalyticsContent({
 	const itemsLength = transactions.items.length;
 
 	return (
-		<main className='flex min-h-0 flex-1 flex-col overflow-hidden px-4'>
-			<header className='flex shrink-0 flex-col gap-4 pb-4'>
-				<div className='flex items-end justify-between'>
-					<BackButton />
-					<h1 className='text-[24px] font-bold tracking-[-.04em]'>Аналитика</h1>
-					<div className='w-[44px]'></div>
-				</div>
-				<PeriodHeader period={period} tab={ANALYTICS} />
-			</header>
-
-			<div className='-mx-3 min-h-0 flex-1 overflow-y-auto'>
-				<div className='flex flex-col gap-4 px-3 pb-4'>
-					<div className='chart-card'>
-						{itemsLength ? (
-							<ExpenseDonut
-								data={transactions.items}
-								total={transactions.total}
-								hint={copy.expensesHint}
-							/>
-						) : (
-							<span>Нет расходов</span>
-						)}
-						{hasComparison && !same && !!itemsLength && (
-							<div className='flex items-center gap-2'>
-								<div
-									className={`difference-pill ${increased ? 'bg-[#eb787ad1] text-[#96131a]' : decreased ? 'text-button' : 'text-muted-foreground'}`}>
-									{decreased ? (
-										<ArrowDown className='size-3' />
-									) : increased ? (
-										<ArrowUp className='size-3' />
-									) : null}
-									<span>{percentLabel}%</span>
-								</div>
-								<p className='m-0 text-[11px] text-[#7e8b9d]'>
-									{decreased ? copy.less : increased ? copy.more : null}
-								</p>
-							</div>
-						)}
-						{!isFuture && previous === 0 && current > 0 && (
-							<p className='m-0 text-[11px] text-[#7e8b9d]'>{copy.noPrevious}</p>
-						)}
-						{isFuture && <p className='m-0 text-[11px] text-[#7e8b9d]'>{copy.future}</p>}
+		<PageShell
+			header={
+				<div className='flex flex-col gap-4'>
+					<div className='flex items-end justify-between'>
+						<BackButton />
+						<h1 className='text-[24px] font-bold tracking-[-.04em]'>Аналитика</h1>
+						<div className='w-[44px]'></div>
 					</div>
-					{itemsLength ? (
-						<>
-							<div className='flex w-full items-end justify-between'>
-								<div className='flex flex-col justify-start'>
-									<p className='eyebrow items-start'>Распределение</p>
-									<h1 className='text-[19px] tracking-[-.03em]'>По категориям</h1>
-								</div>
-							</div>
-
-							<ul className='legend-card w-full'>
-								{transactions.items.map((item, index) => {
-									return (
-										<li
-											key={`${item?.name}_${index}`}
-											className='border-input-border flex h-[48px] items-center justify-between border-b last:border-b-0'>
-											<div className='flex items-center gap-4'>
-												<div
-													className='h-[7px] w-[7px] rounded'
-													style={{ backgroundColor: item.color }}></div>
-												<span className='text-[13px] font-bold'>{item.name}</span>
-											</div>
-											<div className='flex items-center gap-8'>
-												<div className='flex items-center gap-1 text-[13px]'>
-													<span>{formatMoneyNumber(item.value)}</span>
-													<span>{CURRENCY}</span>
-												</div>
-												<span className='text-[10px] text-[#758398]'>{item.percent}%</span>
-											</div>
-										</li>
-									);
-								})}
-							</ul>
-						</>
-					) : null}
+					<PeriodHeader period={period} tab={ANALYTICS} />
 				</div>
-			</div>
-		</main>
+			}
+			side={
+				<div className='chart-card tablet:justify-start flex h-full min-h-0 flex-col items-center justify-center gap-4'>
+					{itemsLength ? (
+						<ExpenseDonut
+							data={transactions.items}
+							total={transactions.total}
+							hint={copy.expensesHint}
+						/>
+					) : (
+						<span>Нет расходов</span>
+					)}
+					{hasComparison && !same && !!itemsLength && (
+						<div className='flex items-center gap-2'>
+							<div
+								className={`difference-pill ${increased ? 'bg-danger/50 text-danger' : decreased ? 'text-button' : 'text-muted-foreground'}`}>
+								{decreased ? (
+									<ArrowDown className='size-3' />
+								) : increased ? (
+									<ArrowUp className='size-3' />
+								) : null}
+								<span>{percentLabel}%</span>
+							</div>
+							<p className='text-muted-fg m-0 text-[11px]'>
+								{decreased ? copy.less : increased ? copy.more : null}
+							</p>
+						</div>
+					)}
+					{!isFuture && previous === 0 && current > 0 && (
+						<p className='text-muted-fg m-0 text-[11px]'>{copy.noPrevious}</p>
+					)}
+					{isFuture && <p className='text-muted-fg m-0 text-[11px]'>{copy.future}</p>}
+				</div>
+			}>
+			{itemsLength ? (
+				<div className='create-card flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4'>
+					<SectionHeading eyebrow='Распределение' title='По категориям' />
+					<ul className='min-h-0 flex-1 overflow-y-auto'>
+						{transactions.items.map((item, index) => {
+							return (
+								<li
+									key={`${item?.name}_${index}`}
+									className='border-input-border flex h-[48px] items-center justify-between border-b last:border-b-0'>
+									<div className='flex items-center gap-4'>
+										<div
+											className='h-[7px] w-[7px] rounded'
+											style={{ backgroundColor: item.color }}></div>
+										<span className='text-[13px] font-bold'>{item.name}</span>
+									</div>
+									<div className='flex items-center gap-8'>
+										<div className='flex items-center gap-1 text-[13px]'>
+											<span>{formatMoneyNumber(item.value)}</span>
+											<span>{CURRENCY}</span>
+										</div>
+										<span className='text-muted-fg text-[10px]'>{item.percent}%</span>
+									</div>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			) : null}
+		</PageShell>
 	);
 }
 

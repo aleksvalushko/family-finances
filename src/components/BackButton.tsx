@@ -13,9 +13,11 @@ const BackButton = ({ className }: ButtonProps) => {
 	return (
 		<Button
 			type='button'
+			variant='ghost'
+			size='icon'
 			aria-label='Назад'
 			onClick={() => router.back()}
-			className={`border-input-border h-11 w-11 rounded-full border bg-[#132131] p-0 text-[#8291a4] shadow-none ${className}`}>
+			className={`border-input-border bg-surface-2 text-muted-fg h-11 w-11 rounded-full border ${className}`}>
 			<ChevronLeft />
 		</Button>
 	);

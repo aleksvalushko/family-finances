@@ -11,12 +11,12 @@ type PROPS = {
 
 export function ActivityList({ transactions }: PROPS) {
 	return (
-		<ul className='flex flex-col gap-4'>
+		<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
 			{transactions.length ? (
 				<>
 					{transactions.map((transaction) => (
 						<li key={transaction.key}>
-							<div className='flex flex-row justify-between text-[13px] text-[#7c8a9f]'>
+							<div className='text-muted-fg flex flex-row justify-between text-[13px]'>
 								<span>{periodLabel({ date: transaction.key, mode: 'day' })?.title}</span>
 								<span className='text-[11px]'>
 									{transaction.total > 0

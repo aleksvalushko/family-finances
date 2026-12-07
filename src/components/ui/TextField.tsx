@@ -43,7 +43,7 @@ const TextField = ({
 					{...props}
 				/>
 				{charactersCounter?.length ? (
-					<div className='absolute top-5 right-3 text-[8px] text-[#536276]'>{`${entered}/${all}`}</div>
+					<div className='text-muted-fg absolute top-5 right-3 text-[8px]'>{`${entered}/${all}`}</div>
 				) : null}
 				{icon ? (
 					<div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center'>{icon}</div>
@@ -53,7 +53,7 @@ const TextField = ({
 			{message ? (
 				<p
 					id={messageId}
-					className={error ? 'text-[12px] text-red-400' : 'text-[12px] text-white/60'}>
+					className={error ? 'text-danger text-[12px]' : 'text-[12px] text-white/60'}>
 					{message}
 				</p>
 			) : null}

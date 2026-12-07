@@ -23,9 +23,9 @@ export function ExpenseDonut({ data, total, hint }: { data: Item[]; total: numbe
 			</ResponsiveContainer>
 
 			<div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center'>
-				<span className='text-[10px] tracking-[.12em] text-[#7e8b9d] uppercase'>Расходы</span>
+				<span className='text-muted-fg text-[10px] tracking-[.12em] uppercase'>Расходы</span>
 				<span className='text-[22px] font-bold tracking-[-.03em]'>{formatMoney(total)}</span>
-				<span className='text-[10px] text-[#7e8b9d]'>{hint}</span>
+				<span className='text-muted-fg text-[10px]'>{hint}</span>
 			</div>
 		</div>
 	);
