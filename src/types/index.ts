@@ -4,6 +4,13 @@ export type TRANSACTION_OPTION_TYPE = 'expense' | 'income';
 export type PERIOD_TAB = typeof ACTIVITY | typeof BUDGET | typeof ANALYTICS;
 export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
 
+export type PROFILE_TYPE = {
+	id: string;
+	familyId: string;
+	displayName: string;
+	email: string;
+};
+
 export type CATEGORY_TYPE = {
 	id: string;
 	name: string;

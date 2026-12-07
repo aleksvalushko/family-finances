@@ -2,11 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { BREAKDOWN_ITEM, TRANSACTION_DRAFT, TRANSACTION_OPTION_TYPE } from '@/types';
+import { BREAKDOWN_ITEM, PROFILE_TYPE, TRANSACTION_DRAFT, TRANSACTION_OPTION_TYPE } from '@/types';
 import { CategoryIconName } from '@/lib/category-icons';
 import { mapTransactions } from '@/lib/transactions';
 import { currentMonth, getRange, PERIOD } from '@/lib/period';
 import { COLORS, YEAR } from '@/constants';
+import { redirect } from 'next/navigation';
 
 async function spentByCategory(start: Date, end: Date) {
 	const empty = new Map<string, number>();
@@ -72,6 +73,39 @@ export async function getFamilyInfo() {
 		.eq('family_id', profile.family_id);
 
 	return { family, members };
+}
+
+export async function updateProfile(profileInfo: PROFILE_TYPE) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { data, error } = await supabase
+		.from('profiles')
+		.update({
+			display_name: profileInfo.displayName,
+		})
+		.eq('id', profileInfo.id)
+		.eq('family_id', profile.family_id)
+		.select('id');
+
+	if (error) return { error: error.message };
+	if (!data?.length) return { error: 'Запись не найдена' };
+
+	revalidatePath('/more');
+	revalidatePath('/profile');
+	redirect('/more');
 }
 
 export async function getCategories() {
