@@ -28,7 +28,7 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 	];
 
 	return (
-		<div className='more-card bg-surface-1'>
+		<div className='more-card min-h-0 flex-1 justify-start'>
 			{ACTIONS.map((action) => {
 				const isLogoutButton = action.icon === 'LogOut';
 

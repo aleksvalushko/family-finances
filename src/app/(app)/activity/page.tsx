@@ -10,7 +10,7 @@ import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { ActivityFallback } from '@/app/(app)/activity/ActivityFallback';
 import { ACTIVITY, MONTH } from '@/constants';
-import { PageShell } from '@/components/PageShell';
+import { StackPage } from '@/components/pages/StackPage';
 
 async function ActivityContent({
 	searchParams,
@@ -59,7 +59,7 @@ async function ActivityContent({
 	const grouped = groupTransaction(transactions);
 
 	return (
-		<PageShell
+		<StackPage
 			header={
 				<div className='flex flex-col gap-4'>
 					<FamilyPagesHeader
@@ -71,7 +71,7 @@ async function ActivityContent({
 				</div>
 			}>
 			<ActivityList transactions={grouped} />
-		</PageShell>
+		</StackPage>
 	);
 }
 

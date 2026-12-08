@@ -2,10 +2,11 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import BackButton from '@/components/BackButton';
-import { PageShell } from '@/components/PageShell';
+import { StackPage } from '@/components/pages/StackPage';
 import { SquareText } from 'lucide-react';
 import { PreferencesForm } from '@/components/more/PreferencesForm';
 import { DEFAULT_CURRENCY, DEFAULT_PERIOD_MODE } from '@/constants';
+import { SettingsFallback } from '@/app/(app)/settings/SettingsFallback';
 
 async function SettingsContent() {
 	await connection();
@@ -27,7 +28,7 @@ async function SettingsContent() {
 	}
 
 	return (
-		<PageShell
+		<StackPage
 			header={
 				<div className='flex items-end justify-between'>
 					<BackButton />
@@ -53,13 +54,13 @@ async function SettingsContent() {
 				initialCurrency={profile.currency ?? DEFAULT_CURRENCY}
 				initialPeriod={profile.default_period ?? DEFAULT_PERIOD_MODE}
 			/>
-		</PageShell>
+		</StackPage>
 	);
 }
 
 export default async function Settings() {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<SettingsFallback />}>
 			<SettingsContent />
 		</Suspense>
 	);

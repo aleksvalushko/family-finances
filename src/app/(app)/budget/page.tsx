@@ -11,7 +11,7 @@ import { AddNewLimitButton } from '@/components/budget/AddNewLimitButton';
 import { LimitCard } from '@/components/budget/LimitCard';
 import { BUDGET, DAY, MONTH } from '@/constants';
 import { BudgetFallback } from '@/app/(app)/budget/BudgetFallback';
-import { PageShell } from '@/components/PageShell';
+import { StackPage } from '@/components/pages/StackPage';
 import { SectionHeading } from '@/components/SectionHeading';
 import { redirect } from 'next/navigation';
 import { format } from 'date-fns';
@@ -60,7 +60,7 @@ async function BudgetContent({
 	const limits = await getBudgetLimits(period);
 
 	return (
-		<PageShell
+		<StackPage
 			header={
 				<div className='flex flex-col gap-4'>
 					<FamilyPagesHeader
@@ -100,7 +100,7 @@ async function BudgetContent({
 					);
 				})}
 			</div>
-		</PageShell>
+		</StackPage>
 	);
 }
 

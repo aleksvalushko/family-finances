@@ -8,8 +8,9 @@ import { HomeTransactionList } from '@/components/family/HomeTransactionList';
 import { HomeBalanceCard } from '@/components/family/HomeBalanceCard';
 import { currentMonth } from '@/lib/period';
 import Link from 'next/link';
-import { PageShell } from '@/components/PageShell';
+import { SplitPage } from '@/components/pages/SplitPage';
 import { SectionHeading } from '@/components/SectionHeading';
+import { HomeFallback } from '@/app/(app)/HomeFallback';
 
 const TRANSACTIONS_LIMIT = 5;
 
@@ -65,38 +66,40 @@ async function HomeContent() {
 	const latestTransactions = await getTransactions(TRANSACTIONS_LIMIT);
 
 	return (
-		<PageShell
+		<SplitPage
 			header={
 				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
 			}
-			side={
+			left={
 				<HomeBalanceCard
 					income={income}
 					expense={expense}
 					serverTransactions={latestTransactions}
 				/>
-			}>
-			<div className='flex h-full min-h-0 flex-col gap-4'>
-				<SectionHeading
-					eyebrow={month}
-					title='Недавняя активность'
-					action={
-						<Link
-							href='/activity'
-							className='text-button flex w-fit flex-row items-center pb-1 text-[13px]'>
-							Все <ChevronRight className='size-4' />
-						</Link>
-					}
-				/>
-				<HomeTransactionList serverTransactions={latestTransactions} limit={TRANSACTIONS_LIMIT} />
-			</div>
-		</PageShell>
+			}
+			right={
+				<div className='flex h-full min-h-0 flex-col gap-4'>
+					<SectionHeading
+						eyebrow={month}
+						title='Недавняя активность'
+						action={
+							<Link
+								href='/activity'
+								className='text-button flex w-fit flex-row items-center pb-1 text-[13px]'>
+								Все <ChevronRight className='size-4' />
+							</Link>
+						}
+					/>
+					<HomeTransactionList serverTransactions={latestTransactions} limit={TRANSACTIONS_LIMIT} />
+				</div>
+			}
+		/>
 	);
 }
 
 export default function Home() {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<HomeFallback />}>
 			<HomeContent />
 		</Suspense>
 	);

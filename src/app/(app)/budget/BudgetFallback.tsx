@@ -1,10 +1,10 @@
 'use client';
 
-import { PageShell } from '@/components/PageShell';
+import { StackPage } from '@/components/pages/StackPage';
 
 export function BudgetFallback() {
 	return (
-		<PageShell
+		<StackPage
 			header={
 				<div className='flex flex-col gap-4'>
 					{/* как FamilyPagesHeader */}
@@ -75,6 +75,6 @@ export function BudgetFallback() {
 					</div>
 				))}
 			</div>
-		</PageShell>
+		</StackPage>
 	);
 }

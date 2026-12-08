@@ -1,10 +1,10 @@
 'use client';
 
-import { PageShell } from '@/components/PageShell';
+import { StackPage } from '@/components/pages/StackPage';
 
 export function ActivityFallback() {
 	return (
-		<PageShell
+		<StackPage
 			header={
 				<div className='flex flex-col gap-4'>
 					{/* как FamilyPagesHeader */}
@@ -51,6 +51,6 @@ export function ActivityFallback() {
 					</li>
 				))}
 			</ul>
-		</PageShell>
+		</StackPage>
 	);
 }

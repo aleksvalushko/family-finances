@@ -32,7 +32,7 @@ export function AppNav() {
 									href={href}
 									className={`tablet:gap-1 tablet:rounded-[16px] tablet:border tablet:px-2 tablet:py-2.5 flex h-full w-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none ${
 										active
-											? 'text-button tablet:border-brand-border tablet:bg-button/10'
+											? 'text-button tablet:border-transparent tablet:bg-button/10'
 											: 'text-label tablet:border-transparent'
 									}`}>
 									<Icon className='size-5 shrink-0' />

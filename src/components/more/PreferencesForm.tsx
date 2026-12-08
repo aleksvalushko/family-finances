@@ -28,7 +28,7 @@ export function PreferencesForm({
 
 	return (
 		<form onSubmit={onSubmit} autoComplete='off'>
-			<div className='flex flex-col'>
+			<div className='tablet:grid tablet:grid-cols-2 tablet:gap-4 flex flex-col'>
 				<div className='settings-card'>
 					<SectionHeading
 						eyebrow='Валюта'
@@ -104,11 +104,13 @@ export function PreferencesForm({
 				</div>
 			</div>
 
-			<SubmitButton className='mt-[23px]'>
-				<>
-					Сохранить изменения <Check className='size-4' />
-				</>
-			</SubmitButton>
+			<div className='tablet:justify-end flex'>
+				<SubmitButton className='tablet:w-[50%] mt-[23px]'>
+					<>
+						Сохранить изменения <Check className='size-4' />
+					</>
+				</SubmitButton>
+			</div>
 		</form>
 	);
 }
