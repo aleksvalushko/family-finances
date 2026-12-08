@@ -2,11 +2,17 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { BREAKDOWN_ITEM, PROFILE_TYPE, TRANSACTION_DRAFT, TRANSACTION_OPTION_TYPE } from '@/types';
+import {
+	BREAKDOWN_ITEM,
+	PERIOD_MODE,
+	PROFILE_TYPE,
+	TRANSACTION_DRAFT,
+	TRANSACTION_OPTION_TYPE,
+} from '@/types';
 import { CategoryIconName } from '@/lib/category-icons';
 import { mapTransactions } from '@/lib/transactions';
 import { currentMonth, getRange, PERIOD } from '@/lib/period';
-import { COLORS, YEAR } from '@/constants';
+import { COLORS, CURRENCIES, CURRENCY_CODE, DAY, MONTH, YEAR } from '@/constants';
 import { redirect } from 'next/navigation';
 
 async function spentByCategory(start: Date, end: Date) {
@@ -72,7 +78,13 @@ export async function getFamilyInfo() {
 		.select('id, display_name, email')
 		.eq('family_id', profile.family_id);
 
-	return { family, members };
+	const sortedMembers = (members ?? []).sort((a, b) => {
+		if (a.id === user.id) return -1;
+		if (b.id === user.id) return 1;
+		return 0;
+	});
+
+	return { family, members: sortedMembers };
 }
 
 export async function updateProfile(profileInfo: PROFILE_TYPE) {
@@ -538,4 +550,46 @@ export async function getExpenseBreakdown(
 			percent: total > 0 ? Math.round((item.amount / total) * 100) : 0,
 		})),
 	};
+}
+
+export async function updatePreferences(input: {
+	currency: CURRENCY_CODE;
+	defaultPeriod: PERIOD_MODE;
+}) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const currencyRaw = input.currency.trim();
+	const periodRaw = input.defaultPeriod.trim().toLowerCase();
+
+	const currency = CURRENCIES.find((item) => item.code === currencyRaw)?.code;
+	if (!currency) return { error: 'Нет такой валюты.' };
+
+	const defaultPeriod =
+		periodRaw === DAY || periodRaw === MONTH || periodRaw === YEAR ? periodRaw : null;
+	if (!defaultPeriod) return { error: 'Нет такого периода.' };
+
+	const { data, error } = await supabase
+		.from('profiles')
+		.update({
+			currency,
+			default_period: defaultPeriod,
+		})
+		.eq('id', user.id)
+		.select('id');
+
+	if (error) return { error: error.message };
+	if (!data?.length) return { error: 'Запись не найдена' };
+
+	revalidatePath('/');
+	revalidatePath('/activity');
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
+	revalidatePath('/more');
+	revalidatePath('/settings');
+	redirect('/more');
 }

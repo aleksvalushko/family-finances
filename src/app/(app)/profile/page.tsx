@@ -30,8 +30,6 @@ async function ProfileContent() {
 		return <main className='flex flex-col gap-4 px-4' />;
 	}
 
-	console.log('profile: ', profile);
-
 	const { data: family } = await supabase
 		.from('families')
 		.select('name, invite_code, created_by')
@@ -77,49 +75,51 @@ async function ProfileContent() {
 					<div className='w-[44px]'></div>
 				</div>
 			}>
-			<div className='profile-card'>
-				<div className='profile-avatar'>
-					{profile?.display_name ? getShortName(profile?.display_name) : '?'}
-					<span className='profile-avatar-dot'></span>
-				</div>
-				<h2 className='m-[14px_0_2px] text-[20px] tracking-[-.03em]'>{profile?.display_name}</h2>
-				<p className='text-muted-fg text-[11px] font-normal'>{profile?.email}</p>
-				<span className='profile-role'>{isOwner ? 'Администратор' : 'Участник'}</span>
-			</div>
-			<div className='mt-[23px]'>
-				<SectionHeading eyebrow='Личные данные' title='Как вы выглядите' />
-			</div>
-			<form action={updateProfileAction} autoComplete='off'>
-				<ProfileForm
-					key={`${profile.display_name}_${profile.email}`}
-					initialEmail={profile.email ?? ''}
-					initialName={profile.display_name ?? ''}
-				/>
-				<div className='mt-[23px]'>
-					<SectionHeading eyebrow='Семья' title='Семейный доступ' />
-				</div>
-				<div className='profile-form flex flex-row items-center justify-between gap-2 p-[12px_14px]'>
-					<div className='flex flex-row items-center gap-2'>
-						<span className='text-button bg-button/10 flex h-[45px] w-[45px] items-center justify-center rounded-[12px]'>
-							<CategoryIcon name={'Home'} className='size-5' />
-						</span>
-						<div className='flex flex-col justify-center'>
-							<span className='text-[13px]'>{family?.name}</span>
-							<span className='text-muted-fg text-[11px]'>Участник с {memberSinceGenitive}</span>
-						</div>
+			<div>
+				<div className='profile-card'>
+					<div className='profile-avatar'>
+						{profile?.display_name ? getShortName(profile?.display_name) : '?'}
+						<span className='profile-avatar-dot'></span>
 					</div>
-					<span className='text-muted-fg text-[11px]'>{isOwner ? 'Владелец' : 'Член семьи'}</span>
+					<h2 className='m-[14px_0_2px] text-[20px] tracking-[-.03em]'>{profile?.display_name}</h2>
+					<p className='text-muted-fg text-[11px] font-normal'>{profile?.email}</p>
+					<span className='profile-role'>{isOwner ? 'Администратор' : 'Участник'}</span>
 				</div>
+				<div className='mt-[23px]'>
+					<SectionHeading eyebrow='Личные данные' title='Как вы выглядите' />
+				</div>
+				<form action={updateProfileAction} autoComplete='off'>
+					<ProfileForm
+						key={`${profile.display_name}_${profile.email}`}
+						initialEmail={profile.email ?? ''}
+						initialName={profile.display_name ?? ''}
+					/>
+					<div className='mt-[23px]'>
+						<SectionHeading eyebrow='Семья' title='Семейный доступ' />
+					</div>
+					<div className='profile-form flex flex-row items-center justify-between gap-2 p-[12px_14px]'>
+						<div className='flex flex-row items-center gap-2'>
+							<span className='text-button bg-button/10 flex h-[45px] w-[45px] items-center justify-center rounded-[12px]'>
+								<CategoryIcon name={'Home'} className='size-5' />
+							</span>
+							<div className='flex flex-col justify-center'>
+								<span className='text-[13px]'>{family?.name}</span>
+								<span className='text-muted-fg text-[11px]'>Участник с {memberSinceGenitive}</span>
+							</div>
+						</div>
+						<span className='text-muted-fg text-[11px]'>{isOwner ? 'Владелец' : 'Член семьи'}</span>
+					</div>
 
-				<SubmitButton className='mt-[23px]'>
-					<>
-						Сохранить изменения <Check className='size-4' />
-					</>
-				</SubmitButton>
-				<p className='text-muted-fg mt-[11px] text-center text-[10px]'>
-					Только ваш партнёр может видеть ваше имя.
-				</p>
-			</form>
+					<SubmitButton className='mt-[23px]'>
+						<>
+							Сохранить изменения <Check className='size-4' />
+						</>
+					</SubmitButton>
+					<p className='text-muted-fg mt-[11px] text-center text-[10px]'>
+						Только ваш партнёр может видеть ваше имя.
+					</p>
+				</form>
+			</div>
 		</PageShell>
 	);
 }

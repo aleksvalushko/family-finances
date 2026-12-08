@@ -17,7 +17,7 @@ const BackButton = ({ className }: ButtonProps) => {
 			size='icon'
 			aria-label='Назад'
 			onClick={() => router.back()}
-			className={`border-input-border bg-surface-2 text-muted-fg h-11 w-11 rounded-full border ${className}`}>
+			className={`border-input-border bg-surface-3 text-muted-fg h-11 w-11 rounded-full border ${className}`}>
 			<ChevronLeft />
 		</Button>
 	);

@@ -3,11 +3,16 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import Button from '@/components/ui/Button';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { getFamilyInfo } from '@/app/(app)/actions';
 import { getShortName } from '@/lib/shortName';
 import { pluralLabel } from '@/lib/plural';
+import { MEMBERS_AVATAR_COLORS } from '@/constants';
+import Link from 'next/link';
+import { CopyInviteButton } from '@/components/CopyInviteButton';
+import { ActionsList } from '@/components/more/ActionsList';
+import { PageShell } from '@/components/PageShell';
 
 async function signOut() {
 	'use server';
@@ -33,8 +38,14 @@ async function MoreContent() {
 	const familyInfo = await getFamilyInfo();
 
 	return (
-		<main className='flex flex-col items-center justify-start gap-4 px-4'>
-			<FamilyPagesHeader eyebrow='Семья и аккаунт' title='Еще' userName={user.user_metadata.name} />
+		<PageShell
+			header={
+				<FamilyPagesHeader
+					eyebrow='Семья и аккаунт'
+					title='Еще'
+					userName={user.user_metadata.name}
+				/>
+			}>
 			<div className='family-card'>
 				<div className='family-avatar'>
 					{familyInfo?.family?.name ? getShortName(familyInfo?.family?.name) : '?'}
@@ -57,21 +68,57 @@ async function MoreContent() {
 					</div>
 				</div>
 			</div>
-			<div className='m-[23px_2px_13px] w-full'>
+			<div className='mt-2 w-full'>
 				<p className='eyebrow items-start'>Члены семьи</p>
 				<h3 className='text-[19px] tracking-[-.03em]'>Ваш семейный бюджет</h3>
 			</div>
-			<div className='members-card'>
-				{familyInfo?.members?.map((item) => {
-					return <div key={item.id}>{item.display_name}</div>;
+			<div className='more-card'>
+				{familyInfo?.members?.map((member, index) => {
+					const isMe = user.id === member.id;
+					const { bg, fg } = MEMBERS_AVATAR_COLORS[index % MEMBERS_AVATAR_COLORS.length];
+
+					return (
+						<Button
+							key={member.id}
+							variant='ghost'
+							size='auto'
+							className='bg-surface-1 flex w-full items-center justify-between rounded-none p-[11px_14px]'>
+							<div className='flex items-center gap-2'>
+								<span className='member-avatar' style={{ backgroundColor: bg, color: fg }}>
+									{member?.display_name ? getShortName(member.display_name) : '?'}
+								</span>
+								<div className='flex flex-col text-left'>
+									<span className='font-fold text-[13px]'>{member.display_name}</span>
+									<span className='text-muted-fg text-[10px]'>{isMe ? 'Вы' : member.email}</span>
+								</div>
+							</div>
+							{isMe ? (
+								<Link href='/profile' className='text-muted-fg flex w-fit items-center text-[11px]'>
+									Посмотреть профиль <ChevronRight className='size-4' />
+								</Link>
+							) : (
+								<span className='text-muted-fg flex w-fit items-center text-[10px]'>
+									Член семьи
+								</span>
+							)}
+						</Button>
+					);
 				})}
+				<div className='bg-surface-3 flex w-full items-center justify-between border-t p-[11px_14px]'>
+					<div className='flex flex-col'>
+						<span className='text-muted-fg text-[9px] tracking-[.12em] uppercase'>
+							Код приглашения
+						</span>
+						<span className='mt-[2px] text-[13px] tracking-[.08em]'>
+							{familyInfo?.family?.invite_code}
+						</span>
+					</div>
+					<CopyInviteButton code={familyInfo?.family?.invite_code ?? ''} />
+				</div>
 			</div>
-			<form action={signOut}>
-				<Button type='submit' className='w-fit'>
-					<ChevronLeft className='size-4' /> Выйти
-				</Button>
-			</form>
-		</main>
+			<span className='eyebrow m-[10px_0_0] w-full text-left'>Действия</span>
+			<ActionsList signOutAction={signOut} />
+		</PageShell>
 	);
 }
 

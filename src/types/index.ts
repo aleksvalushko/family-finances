@@ -1,14 +1,18 @@
-import { ACTIVITY, ANALYTICS, BUDGET } from '@/constants';
+import { ACTIVITY, ANALYTICS, BUDGET, CURRENCY_CODE, DAY, MONTH, YEAR } from '@/constants';
 
 export type TRANSACTION_OPTION_TYPE = 'expense' | 'income';
 export type PERIOD_TAB = typeof ACTIVITY | typeof BUDGET | typeof ANALYTICS;
 export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
+export type CURRENCY = CURRENCY_CODE;
+export type PERIOD_MODE = typeof DAY | typeof MONTH | typeof YEAR;
 
 export type PROFILE_TYPE = {
 	id: string;
 	familyId: string;
 	displayName: string;
 	email: string;
+	currency?: CURRENCY;
+	defaultPeriod?: PERIOD_MODE;
 };
 
 export type CATEGORY_TYPE = {
@@ -72,4 +76,9 @@ export type BREAKDOWN_ITEM = {
 	percent: number; // от total
 	fill: string;
 	color: string;
+};
+
+export type PREFERENCES = {
+	currency: CURRENCY_CODE;
+	defaultPeriod: PERIOD_MODE;
 };

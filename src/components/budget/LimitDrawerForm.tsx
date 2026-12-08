@@ -4,12 +4,12 @@ import TextField from '@/components/ui/TextField';
 import { Check } from 'lucide-react';
 import Button from '../ui/Button';
 import { getRange, PERIOD } from '@/lib/period';
-import { EXPENSE } from '@/constants';
+import { DEFAULT_CURRENCY, EXPENSE } from '@/constants';
 import { useState } from 'react';
 import { createBudgetLimit, deleteBudgetLimit, updateBudgetLimit } from '@/app/(app)/actions';
-import { CURRENCY } from '@/lib/money';
 import { LimitCard } from '@/components/budget/LimitCard';
 import { CategoryPicker } from '@/components/CategoryPicker';
+import { usePreferences } from '@/context/PreferencesContext';
 
 const START_LIMIT = 300;
 const MAX_LIMIT_NUMBER = 10000;
@@ -27,6 +27,8 @@ export function LimitDrawerForm({
 	close: () => void;
 }) {
 	const categories = useCategories().filter((c) => c.type === EXPENSE);
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	const [category, setCategory] = useState(
 		draft ? (categories.find((c) => c.id === draft.categoryId) ?? null) : categories[0]
@@ -121,7 +123,7 @@ export function LimitDrawerForm({
 						inputMode='decimal'
 						value={limit}
 						error={limitError}
-						suffix={<span className='text-muted-fg text-[21px]'>{CURRENCY}</span>}
+						suffix={<span className='text-muted-fg text-[21px]'>{currency}</span>}
 						onChange={(e) => onLimitChange(e.target.value)}
 					/>
 				</div>

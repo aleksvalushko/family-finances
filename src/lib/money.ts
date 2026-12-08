@@ -1,3 +1,5 @@
+import { CURRENCY_CODE, DEFAULT_CURRENCY } from '@/constants';
+
 const GROUP = '\u00A0';
 
 export function formatMoneyNumber(amount: number): string {
@@ -7,8 +9,8 @@ export function formatMoneyNumber(amount: number): string {
 	return `${negative ? '-' : ''}${grouped},${frac}`;
 }
 
-export function formatMoney(amount: number): string {
-	return `${formatMoneyNumber(amount)} BYN`;
+export function formatMoney(amount: number, currency: CURRENCY_CODE = DEFAULT_CURRENCY): string {
+	return `${formatMoneyNumber(amount)} ${currency}`;
 }
 
-export const CURRENCY = 'BYN';
+export const CURRENCY = DEFAULT_CURRENCY;

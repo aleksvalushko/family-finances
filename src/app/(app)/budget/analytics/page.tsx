@@ -1,17 +1,25 @@
 import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { getRange, isFuturePeriod, parsePeriod, periodComparisonCopy, shift } from '@/lib/period';
+import {
+	getRange,
+	isFuturePeriod,
+	parsePeriod,
+	periodComparisonCopy,
+	periodHref,
+	shift,
+} from '@/lib/period';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { getExpenseBreakdown } from '@/app/(app)/actions';
-import { ANALYTICS } from '@/constants';
+import { ANALYTICS, MONTH } from '@/constants';
 import BackButton from '@/components/BackButton';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
-import { CURRENCY, formatMoneyNumber } from '@/lib/money';
+import { formatMoneyNumber } from '@/lib/money';
 import { AnalyticsFallback } from '@/app/(app)/budget/analytics/AnalyticsFallback';
 import { PageShell } from '@/components/PageShell';
 import { SectionHeading } from '@/components/SectionHeading';
+import { redirect } from 'next/navigation';
 
 async function AnalyticsContent({
 	searchParams,
@@ -21,7 +29,34 @@ async function AnalyticsContent({
 	await connection();
 
 	const raw = await searchParams;
-	const period = parsePeriod(raw);
+
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return null;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id, currency, default_period')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) {
+		return <main className='flex flex-col gap-4 px-4' />;
+	}
+
+	const currency = profile?.currency;
+
+	const period = parsePeriod(raw, profile.default_period ?? MONTH);
+
+	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
+	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
+	if (rawPeriod !== period.mode || rawDate !== period.date) {
+		redirect(periodHref(period, ANALYTICS));
+	}
 	const previousPeriod = shift(period, -1);
 
 	const { start } = getRange(period);
@@ -42,14 +77,6 @@ async function AnalyticsContent({
 	const hasComparison = !isFuture && previous > 0;
 	const percent = hasComparison ? (diff / previous) * 100 : null;
 	const percentLabel = percent ? Math.abs(percent).toFixed(1).replace('.', ',') : '';
-
-	const supabase = await createClient();
-
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
-
-	if (!user) return null;
 
 	const itemsLength = transactions.items.length;
 
@@ -116,7 +143,7 @@ async function AnalyticsContent({
 									<div className='flex items-center gap-8'>
 										<div className='flex items-center gap-1 text-[13px]'>
 											<span>{formatMoneyNumber(item.value)}</span>
-											<span>{CURRENCY}</span>
+											<span>{currency}</span>
 										</div>
 										<span className='text-muted-fg text-[10px]'>{item.percent}%</span>
 									</div>

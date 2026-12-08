@@ -2,9 +2,7 @@ import { format } from 'date-fns';
 import { DAY, MONTH, YEAR } from '@/constants';
 import { isToday } from 'date-fns/isToday';
 import { isYesterday } from 'date-fns/isYesterday';
-import { PERIOD_TAB } from '@/types';
-
-export type PERIOD_MODE = typeof DAY | typeof MONTH | typeof YEAR;
+import { PERIOD_MODE, PERIOD_TAB } from '@/types';
 
 export type PERIOD = {
 	mode: PERIOD_MODE;
@@ -42,9 +40,13 @@ export function capitalize(value: string) {
 	return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function parsePeriod(raw: { period?: string | string[]; date?: string | string[] }): PERIOD {
+export function parsePeriod(
+	raw: { period?: string | string[]; date?: string | string[] },
+	fallbackMode: PERIOD_MODE = MONTH
+): PERIOD {
 	const modeRaw = first(raw.period);
-	const mode: PERIOD_MODE = modeRaw === DAY || modeRaw === YEAR ? modeRaw : MONTH;
+	const mode: PERIOD_MODE =
+		modeRaw === DAY || modeRaw === MONTH || modeRaw === YEAR ? modeRaw : fallbackMode;
 	const dateRaw = first(raw.date);
 	const date = isRealDate(dateRaw) ? dateRaw : format(new Date(), 'dd-MM-yyyy');
 	return snap({ mode, date });

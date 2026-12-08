@@ -1,8 +1,8 @@
 'use client';
 
-import { capitalize, PERIOD, periodHref, periodLabel } from '@/lib/period';
+import { PERIOD, periodHref, periodLabel } from '@/lib/period';
 import { ChartColumnDecreasing, ChevronRight } from 'lucide-react';
-import { ANALYTICS } from '@/constants';
+import { ANALYTICS, DAY, MONTH } from '@/constants';
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/Button';
@@ -13,9 +13,22 @@ type PROPS = {
 };
 
 export function PeriodAnalytics({ period }: PROPS) {
-	const { title } = periodLabel({ ...period, mode: 'month' });
+	const { title } = periodLabel(period);
 	const [isPending, startTransition] = useTransition();
 	const router = useRouter();
+
+	let suffix: string;
+	if (period.mode === DAY) {
+		// Сегодня / Вчера → в нижний регистр; иначе оставьте title как есть
+		suffix = title === 'Сегодня' || title === 'Вчера' ? title.toLowerCase() : title;
+	} else if (period.mode === MONTH) {
+		// только месяц: первое слово из "Декабрь 2026"
+		suffix = title.split(' ')[0];
+	} else {
+		suffix = title; // год
+	}
+
+	const label = `Аналитика за ${suffix}`;
 
 	function go() {
 		startTransition(() => {
@@ -38,7 +51,7 @@ export function PeriodAnalytics({ period }: PROPS) {
 				</div>
 				<div className='flex flex-col'>
 					<span className='text-muted-fg text-[10px]'>Анализ расходов</span>
-					<span className='mt-[3px] text-[13px] font-bold text-white'>{`Аналитика за ${capitalize(title.split(' ')[0])}`}</span>
+					<span className='mt-[3px] text-[13px] font-bold text-white'>{label}</span>
 				</div>
 			</div>
 			<ChevronRight className='text-muted-fg size-5' />

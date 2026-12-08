@@ -2,17 +2,19 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import { parsePeriod } from '@/lib/period';
+import { parsePeriod, periodHref, snap } from '@/lib/period';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { PeriodAnalytics } from '@/components/budget/PeriodAnalytics';
 import { getBudgetLimits } from '@/app/(app)/actions';
 import { pluralLabel } from '@/lib/plural';
 import { AddNewLimitButton } from '@/components/budget/AddNewLimitButton';
 import { LimitCard } from '@/components/budget/LimitCard';
-import { BUDGET } from '@/constants';
+import { BUDGET, DAY, MONTH } from '@/constants';
 import { BudgetFallback } from '@/app/(app)/budget/BudgetFallback';
 import { PageShell } from '@/components/PageShell';
 import { SectionHeading } from '@/components/SectionHeading';
+import { redirect } from 'next/navigation';
+import { format } from 'date-fns';
 
 async function BudgetContent({
 	searchParams,
@@ -22,9 +24,6 @@ async function BudgetContent({
 	await connection();
 
 	const raw = await searchParams;
-	const period = parsePeriod(raw);
-
-	const limits = await getBudgetLimits(period);
 
 	const supabase = await createClient();
 
@@ -33,6 +32,32 @@ async function BudgetContent({
 	} = await supabase.auth.getUser();
 
 	if (!user) return null;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id, default_period')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) {
+		return <main className='flex flex-col gap-4 px-4' />;
+	}
+
+	const parsed = parsePeriod(raw, MONTH);
+	const period = snap({ mode: MONTH, date: parsed.date });
+	const analyticsMode = profile.default_period ?? MONTH;
+	const analyticsPeriod = snap({
+		mode: analyticsMode,
+		date: analyticsMode === DAY ? format(new Date(), 'dd-MM-yyyy') : period.date,
+	});
+
+	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
+	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
+	if (rawPeriod !== period.mode || rawDate !== period.date) {
+		redirect(periodHref(period, BUDGET));
+	}
+
+	const limits = await getBudgetLimits(period);
 
 	return (
 		<PageShell
@@ -46,7 +71,7 @@ async function BudgetContent({
 					<PeriodHeader period={period} tab={BUDGET} />
 				</div>
 			}>
-			<PeriodAnalytics period={period} />
+			<PeriodAnalytics period={analyticsPeriod} />
 			<div className='flex w-full items-end justify-between'>
 				<SectionHeading
 					eyebrow={pluralLabel(limits.length, ['категория', 'категории', 'категорий'])}

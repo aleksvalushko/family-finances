@@ -31,7 +31,7 @@ const TextField = ({
 		<div className='flex w-full flex-col'>
 			<label
 				htmlFor={inputId}
-				className='text-label mb-[7px] text-[10px] font-bold tracking-[.05em]'>
+				className='text-label mb-[5px] text-[11px] font-bold tracking-[.05em]'>
 				{label}
 			</label>
 			<div className='relative flex items-center'>
@@ -53,7 +53,7 @@ const TextField = ({
 			{message ? (
 				<p
 					id={messageId}
-					className={error ? 'text-danger text-[12px]' : 'text-[12px] text-white/60'}>
+					className={`mt-1 ${error ? 'text-danger text-[10px]' : 'text-[10px] text-white/60'}`}>
 					{message}
 				</p>
 			) : null}

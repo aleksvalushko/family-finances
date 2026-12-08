@@ -13,6 +13,8 @@ import { OptimisticTransactionsProvider } from '@/context/OptimisticTransactions
 import { PeriodDrawerProvider } from '@/context/PeriodDrawerContext';
 import { PeriodButton } from '@/components/PeriodButton';
 import { LimitsDrawerProvider } from '@/context/LimitsDrawerContext';
+import { PreferencesProvider } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY, MONTH } from '@/constants';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
@@ -27,13 +29,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 								</Suspense>
 
 								<Suspense fallback={null}>
-									<CategoriesSlot>
-										<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
-											{children}
-										</div>
+									<PreferencesSlot>
+										<CategoriesSlot>
+											<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
+												{children}
+											</div>
 
-										<AppNav />
-									</CategoriesSlot>
+											<AppNav />
+										</CategoriesSlot>
+									</PreferencesSlot>
 								</Suspense>
 							</AppShell>
 						</PendingProvider>
@@ -75,5 +79,38 @@ async function CategoriesSlot({ children }: { children: ReactNode }) {
 			<AddButton />
 			<PeriodButton />
 		</CategoriesProvider>
+	);
+}
+
+async function PreferencesSlot({ children }: { children: ReactNode }) {
+	await connection();
+
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) {
+		return (
+			<PreferencesProvider preferences={{ currency: DEFAULT_CURRENCY, defaultPeriod: MONTH }}>
+				{children}
+			</PreferencesProvider>
+		);
+	}
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('currency, default_period')
+		.eq('id', user.id)
+		.single();
+
+	return (
+		<PreferencesProvider
+			preferences={{
+				currency: profile?.currency ?? DEFAULT_CURRENCY,
+				defaultPeriod: profile?.default_period ?? MONTH,
+			}}>
+			{children}
+		</PreferencesProvider>
 	);
 }

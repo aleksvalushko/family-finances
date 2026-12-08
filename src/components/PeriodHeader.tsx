@@ -48,7 +48,7 @@ export function PeriodHeader({ period, tab }: PROPS) {
 					size='auto'
 					className='text-muted-fg flex h-[50px] flex-col justify-center gap-0'
 					onClick={openChoose}>
-					<span className='text-bold text-[15px]'>{title}</span>
+					<span className='text-bold text-[15px] text-white'>{title}</span>
 					<span className='text-muted-fg text-[9px] font-bold tracking-[.08em]'>{modeLabel}</span>
 				</Button>
 			)}

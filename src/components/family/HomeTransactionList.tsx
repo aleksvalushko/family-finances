@@ -5,6 +5,8 @@ import { TransactionRow } from '@/components/family/TransactionRow';
 import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
 import { formatMoney } from '@/lib/money';
 import { useEffect } from 'react';
+import { usePreferences } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY } from '@/constants';
 
 export function HomeTransactionList({
 	serverTransactions,
@@ -14,6 +16,8 @@ export function HomeTransactionList({
 	limit: number;
 }) {
 	const { optimistic, removeOptimistic } = useOptimisticTransactions();
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	const serverIds = new Set(serverTransactions.map((tx) => tx.id));
 
@@ -49,7 +53,7 @@ export function HomeTransactionList({
 				<li key={transaction.id}>
 					<TransactionRow
 						transaction={transaction}
-						amount={formatMoney(Number(transaction.amount))}
+						amount={formatMoney(Number(transaction.amount), currency)}
 					/>
 				</li>
 			))}

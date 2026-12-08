@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { ACTIVITY, ANALYTICS, BUDGET, DAY, MONTH, YEAR } from '@/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
-import { parsePeriod, PERIOD, PERIOD_MODE, periodHref, periodLabel, snap } from '@/lib/period';
+import { parsePeriod, PERIOD, periodHref, periodLabel, snap } from '@/lib/period';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import { Check } from 'lucide-react';
@@ -11,7 +11,7 @@ import { PeriodDayPicker } from '@/components/activity/PeriodDayPicker';
 import { PeriodMonthPicker } from '@/components/activity/PeriodMonthPicker';
 import { PeriodYearPicker } from '@/components/activity/PeriodYearPicker';
 import ButtonLoader from '@/components/ui/ButtonLoader';
-import { PERIOD_TAB } from '@/types';
+import { PERIOD_MODE, PERIOD_TAB } from '@/types';
 
 function tabFromPath(pathname: string): PERIOD_TAB {
 	if (pathname.startsWith('/budget/analytics')) return ANALYTICS;

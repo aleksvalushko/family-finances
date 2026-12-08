@@ -1,15 +1,20 @@
 'use client';
 
 import { GROUPED_TRANSACTIONS } from '@/types';
-import { CURRENCY, formatMoney, formatMoneyNumber } from '@/lib/money';
+import { formatMoney, formatMoneyNumber } from '@/lib/money';
 import { TransactionRow } from '@/components/family/TransactionRow';
 import { periodLabel } from '@/lib/period';
+import { usePreferences } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY } from '@/constants';
 
 type PROPS = {
 	transactions: GROUPED_TRANSACTIONS;
 };
 
 export function ActivityList({ transactions }: PROPS) {
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
+
 	return (
 		<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
 			{transactions.length ? (
@@ -22,13 +27,16 @@ export function ActivityList({ transactions }: PROPS) {
 									{transaction.total > 0
 										? `+${formatMoneyNumber(transaction.total)}`
 										: formatMoneyNumber(transaction.total)}
-									<span className='ml-1'>{CURRENCY}</span>
+									<span className='ml-1'>{currency}</span>
 								</span>
 							</div>
 							<ul className='create-card mt-1 w-full overflow-hidden p-0 [&>*:last-child_.border-b]:border-b-0'>
 								{transaction.items?.map((item) => (
 									<li key={item.id}>
-										<TransactionRow transaction={item} amount={formatMoney(Number(item.amount))} />
+										<TransactionRow
+											transaction={item}
+											amount={formatMoney(Number(item.amount), currency)}
+										/>
 									</li>
 								))}
 							</ul>

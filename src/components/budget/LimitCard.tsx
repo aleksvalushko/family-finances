@@ -3,10 +3,12 @@
 import { CATEGORY_TYPE } from '@/types';
 import 'react-swipeable-list/dist/styles.css';
 import { CategoryIcon } from '@/lib/category-icons';
-import { CURRENCY, formatMoneyNumber } from '@/lib/money';
+import { formatMoneyNumber } from '@/lib/money';
 import { useMemo } from 'react';
 import { tone, width } from '@/lib/budget';
 import { useLimitsDrawer } from '@/context/LimitsDrawerContext';
+import { usePreferences } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY } from '@/constants';
 
 type PROPS = {
 	category?: CATEGORY_TYPE | null;
@@ -18,6 +20,8 @@ type PROPS = {
 
 export function LimitCard({ category, limit, spent, limitId, interactive = true }: PROPS) {
 	const { openEdit } = useLimitsDrawer();
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	const localLimit = limit ? limit : 0;
 	const localSpent = spent || 0;
@@ -53,7 +57,7 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 				</div>
 				<span className='ml-auto flex gap-1 text-[12px] font-bold'>
 					<span>{localLimit}</span>
-					<span>{CURRENCY}</span>
+					<span>{currency}</span>
 				</span>
 			</div>
 			<div className='mt-3'>
@@ -68,7 +72,7 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 
 				<div className='text-muted-fg mt-2 flex items-center justify-between text-[10px]'>
 					<span>
-						Потрачено {spent} {CURRENCY}
+						Потрачено {spent} {currency}
 					</span>
 					<span className={textColor}>
 						{limitRemaining === 0

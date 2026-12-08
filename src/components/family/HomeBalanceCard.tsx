@@ -2,7 +2,9 @@
 
 import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
 import { TRANSACTION_TYPE } from '@/types';
-import { CURRENCY, formatMoney, formatMoneyNumber } from '@/lib/money';
+import { formatMoney, formatMoneyNumber } from '@/lib/money';
+import { usePreferences } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY } from '@/constants';
 
 export function HomeBalanceCard({
 	income: serverIncome,
@@ -14,6 +16,8 @@ export function HomeBalanceCard({
 	serverTransactions: TRANSACTION_TYPE[];
 }) {
 	const { optimistic } = useOptimisticTransactions();
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	let income = serverIncome;
 	let expense = serverExpense;
@@ -44,7 +48,7 @@ export function HomeBalanceCard({
 				<span className='text-muted-fg mb-[5px] text-[13px]'>Месячный баланс</span>
 				<h2 className='text-[42px] font-semibold tracking-[-.055em]'>
 					{formatMoneyNumber(balance)}
-					<span className='text-muted-fg ml-2 text-[25px]'>{CURRENCY}</span>
+					<span className='text-muted-fg ml-2 text-[25px]'>{currency}</span>
 				</h2>
 			</div>
 			<div className='border-input-border mt-[23px] flex flex-row gap-12 border-t pt-[18px]'>
@@ -53,14 +57,14 @@ export function HomeBalanceCard({
 						<span className='meta-dot income-dot'></span>
 						<span className='text-muted-fg text-[11px]'>Доход</span>
 					</div>
-					<span className='mt-[2px] text-[13px]'>{formatMoney(income)}</span>
+					<span className='mt-[2px] text-[13px]'>{formatMoney(income, currency)}</span>
 				</div>
 				<div>
 					<div className='flex items-center gap-x-1'>
 						<span className='meta-dot expense-dot'></span>
 						<span className='text-muted-fg text-[11px]'>Расход</span>
 					</div>
-					<span className='mt-[2px] text-[13px]'>{formatMoney(expense)}</span>
+					<span className='mt-[2px] text-[13px]'>{formatMoney(expense, currency)}</span>
 				</div>
 			</div>
 		</div>

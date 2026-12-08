@@ -4,9 +4,10 @@ import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
 import { useCategories } from '@/context/CategoriesContext';
-import { CURRENCY } from '@/lib/money';
 import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
 import { CategoryPicker } from '@/components/CategoryPicker';
+import { usePreferences } from '@/context/PreferencesContext';
+import { DEFAULT_CURRENCY } from '@/constants';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -32,6 +33,8 @@ export function Transaction({
 	initialRaw,
 }: PROPS) {
 	const categories = useCategories();
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
 
@@ -69,7 +72,7 @@ export function Transaction({
 				<p className='eyebrow'>СУММА</p>
 				<div className='text-[39px] font-semibold tracking-[.05em]'>
 					<span>{raw}</span>
-					<span className='text-muted-fg ml-[7px] text-[22px]'>{CURRENCY}</span>
+					<span className='text-muted-fg ml-[7px] text-[22px]'>{currency}</span>
 				</div>
 			</div>
 			<CategoryPicker

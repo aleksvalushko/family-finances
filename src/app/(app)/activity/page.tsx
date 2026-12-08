@@ -9,7 +9,7 @@ import { ActivityList } from '@/components/activity/ActivityList';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { ActivityFallback } from '@/app/(app)/activity/ActivityFallback';
-import { ACTIVITY } from '@/constants';
+import { ACTIVITY, MONTH } from '@/constants';
 import { PageShell } from '@/components/PageShell';
 
 async function ActivityContent({
@@ -20,13 +20,6 @@ async function ActivityContent({
 	await connection();
 
 	const raw = await searchParams;
-	const period = parsePeriod(raw);
-
-	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
-	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
-	if (rawPeriod !== period.mode || rawDate !== period.date) {
-		redirect(periodHref(period, ACTIVITY));
-	}
 
 	const supabase = await createClient();
 	const {
@@ -36,12 +29,20 @@ async function ActivityContent({
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('family_id')
+		.select('family_id, default_period')
 		.eq('id', user.id)
 		.single();
 
 	if (!profile?.family_id) {
 		return <main className='flex flex-col gap-4 px-4' />;
+	}
+
+	const period = parsePeriod(raw, profile.default_period ?? MONTH);
+
+	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
+	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
+	if (rawPeriod !== period.mode || rawDate !== period.date) {
+		redirect(periodHref(period, ACTIVITY));
 	}
 
 	const { start, end } = getRange(period);

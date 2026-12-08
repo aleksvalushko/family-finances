@@ -1,13 +1,14 @@
 'use client';
 
 import { PERIOD } from '@/lib/period';
-import { EXPENSE, MONTH } from '@/constants';
+import { DEFAULT_CURRENCY, EXPENSE, MONTH } from '@/constants';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { YearsPicker } from '@/components/activity/YearsPicker';
 import { getMonthTransactions } from '@/app/(app)/actions';
 import { formatMoney } from '@/lib/money';
+import { usePreferences } from '@/context/PreferencesContext';
 
 type PROPS = {
 	draft: PERIOD;
@@ -20,6 +21,9 @@ function toDate(date: string) {
 }
 
 export function PeriodMonthPicker({ draft, onChangeAction }: PROPS) {
+	const preferences = usePreferences();
+	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
+
 	const selected = toDate(draft.date);
 	const currentYear = new Date().getFullYear();
 	const [visibleYear, setVisibleYear] = useState<number>(currentYear);
@@ -90,7 +94,9 @@ export function PeriodMonthPicker({ draft, onChangeAction }: PROPS) {
 							className={`calendar-month-grid ${isActive ? 'active' : ''}`}
 							onClick={() => onChangeAction(onChange(monthIndex))}>
 							<span className='text-[11px] font-bold'>{title}</span>
-							<span className='text-[8px] font-medium'>{sum === 0 ? '—' : formatMoney(sum)}</span>
+							<span className='text-[8px] font-medium'>
+								{sum === 0 ? '—' : formatMoney(sum, currency)}
+							</span>
 						</Button>
 					);
 				})}
