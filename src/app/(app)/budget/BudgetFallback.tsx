@@ -1,29 +1,34 @@
 'use client';
 
+import { PageShell } from '@/components/PageShell';
+
 export function BudgetFallback() {
 	return (
-		<main className='flex flex-col gap-4 px-4' aria-busy='true' aria-label='Загрузка'>
-			{/* как FamilyPagesHeader */}
-			<div className='flex w-full items-start justify-between'>
-				<div className='flex flex-col gap-2'>
-					<div className='h-3 w-24 animate-pulse rounded bg-white/10' />
-					<div className='h-7 w-40 animate-pulse rounded-lg bg-white/20' />
-				</div>
-				<div className='h-11 w-11 animate-pulse rounded-full bg-white/10' />
-			</div>
+		<PageShell
+			header={
+				<div className='flex flex-col gap-4'>
+					{/* как FamilyPagesHeader */}
+					<div className='flex w-full items-start justify-between'>
+						<div className='flex flex-col gap-2'>
+							<div className='h-3 w-24 animate-pulse rounded bg-white/10' />
+							<div className='h-7 w-40 animate-pulse rounded-lg bg-white/20' />
+						</div>
+						<div className='h-11 w-11 animate-pulse rounded-full bg-white/10' />
+					</div>
 
-			{/* как PeriodHeader */}
-			<div className='border-input-border bg-surface-1 flex h-[52px] items-center justify-between rounded-[15px] border px-3'>
-				<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
-				<div className='flex flex-col items-center gap-1'>
-					<div className='h-4 w-28 animate-pulse rounded bg-white/20' />
-					<div className='h-2 w-12 animate-pulse rounded bg-white/10' />
+					{/* как PeriodHeader */}
+					<div className='border-input-border bg-surface-1 tablet:w-[350px] flex h-[52px] items-center justify-between rounded-[15px] border px-3'>
+						<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
+						<div className='flex flex-col items-center gap-1'>
+							<div className='h-4 w-28 animate-pulse rounded bg-white/20' />
+							<div className='h-2 w-12 animate-pulse rounded bg-white/10' />
+						</div>
+						<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
+					</div>
 				</div>
-				<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
-			</div>
-
+			}>
 			{/* как PeriodAnalytics */}
-			<div className='analytics-button h-[70px]'>
+			<div className='analytics-button tablet:w-[540px] h-[70px]'>
 				<div className='flex w-full flex-row items-center gap-4'>
 					<div className='analytics-icon animate-pulse'></div>
 					<div className='flex flex-col items-start gap-1'>
@@ -44,7 +49,7 @@ export function BudgetFallback() {
 			</div>
 
 			{/* как LimitCard x 2 */}
-			<div className='flex flex-col gap-[10px]'>
+			<div className='tablet:grid tablet:grid-cols-2 tablet:gap-4 flex flex-col gap-4'>
 				{[0, 1].map((row) => (
 					<div
 						key={row}
@@ -70,6 +75,6 @@ export function BudgetFallback() {
 					</div>
 				))}
 			</div>
-		</main>
+		</PageShell>
 	);
 }
