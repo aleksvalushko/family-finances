@@ -2,10 +2,11 @@ import Link from 'next/link';
 import TextField from '@/components/ui/TextField';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import Button from '@/components/ui/Button';
 import { ChevronRight } from 'lucide-react';
 import { Suspense } from 'react';
-import { AuthHeader } from '@/components/auth/AuthHeader';
+import { ScreenHeading } from '@/components/ScreenHeading';
+import { AuthPage } from '@/components/pages/AuthPage';
+import { SubmitButton } from '@/components/ui/SubmitButton';
 
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
 	async function signIn(formData: FormData) {
@@ -25,28 +26,53 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
 	}
 
 	return (
-		<div className='auth-form-wrapper'>
-			<AuthHeader />
-			<form action={signIn} className='auth-form'>
-				<TextField label='E-mail' name='email' placeholder='E-mail' />
+		<AuthPage
+			header={
+				<div className='flex w-full justify-start'>
+					<div className='brand-mark mb-[30px]'>
+						<span>F</span>
+					</div>
+				</div>
+			}
+			appDescription={
+				<ScreenHeading
+					eyebrow='ПРИВАТНО. СОВМЕСТНО. ПРОСТО.'
+					title={
+						<>
+							Семейный
+							<br />
+							Бюджет
+						</>
+					}
+					subtitle='С возвращением в ваше общее семейное пространство.'
+				/>
+			}
+			form={
+				<form action={signIn} autoComplete='off' className='auth-form'>
+					<TextField label='E-mail' name='email' placeholder='E-mail' />
 
-				<TextField label='Пароль' name='password' placeholder='Пароль' type='password' />
+					<TextField label='Пароль' name='password' placeholder='Пароль' type='password' />
 
-				<Suspense fallback={null}>
-					<AuthError searchParams={searchParams} />
-				</Suspense>
+					<Suspense fallback={null}>
+						<AuthError searchParams={searchParams} />
+					</Suspense>
 
-				<Button type='submit' className='bg-button'>
-					Войти <ChevronRight className='size-4' />
-				</Button>
-				<p className='text-label mt-[20px] text-[11px]'>
-					Нет аккаунта?{' '}
-					<Link href='/register' className='text-button hover:text-button font-bold'>
-						Зарегистрироваться
-					</Link>
-				</p>
-			</form>
-		</div>
+					<SubmitButton className='mt-[23px]'>
+						<>
+							Войти <ChevronRight className='size-4' />
+						</>
+					</SubmitButton>
+
+					<p className='text-label mt-[20px] text-[11px]'>
+						Нет аккаунта?{' '}
+						<Link href='/register' className='text-button hover:text-button font-bold'>
+							Зарегистрироваться
+						</Link>
+					</p>
+				</form>
+			}
+			pinForm={true}
+		/>
 	);
 }
 

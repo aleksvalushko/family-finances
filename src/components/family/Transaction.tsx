@@ -8,6 +8,7 @@ import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { usePreferences } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY } from '@/constants';
+import { SubmitButton } from '@/components/ui/SubmitButton';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -110,9 +111,13 @@ export function Transaction({
 					</Button>
 				))}
 			</div>
-			<Button type='submit'>
-				Сохранить {transactionType === 'expense' ? 'расход' : 'доход'} <Check className='size-4' />
-			</Button>
+
+			<SubmitButton>
+				<>
+					Сохранить {transactionType === 'expense' ? 'расход' : 'доход'}{' '}
+					<Check className='size-4' />
+				</>
+			</SubmitButton>
 		</form>
 	);
 }

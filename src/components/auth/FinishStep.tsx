@@ -1,11 +1,12 @@
 'use client';
 
 import TextField from '@/components/ui/TextField';
-import Button from '@/components/ui/Button';
 import { ScreenHeading } from '@/components/ScreenHeading';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { ChevronRight, Home, UsersRound } from 'lucide-react';
 import { AuthStepChrome } from '@/components/auth/AuthStepChrome';
+import { AuthPage } from '@/components/pages/AuthPage';
+import { SubmitButton } from '@/components/ui/SubmitButton';
 
 type PROPS = {
 	finishAction: string | ((formData: FormData) => void | Promise<void>) | undefined;
@@ -15,63 +16,75 @@ type PROPS = {
 
 export function FinishStep({ finishAction, setFamilyNameAction, error }: PROPS) {
 	return (
-		<div className='flex h-full w-full flex-col'>
-			<div className='mb-10'>
-				<AuthStepChrome step={2} />
+		<AuthPage
+			header={<AuthStepChrome step={2} />}
+			appDescription={
 				<ScreenHeading
 					title='Создайте свое семейное пространство'
 					subtitle='Держите семейные расходы в тайне, сделайте их прозрачными и согласованными.'
 				/>
-			</div>
-			<div className='create-card'>
-				<Tabs defaultValue='create'>
-					<TabsList className='bg-tabs h-[50px] w-full'>
+			}
+			form={
+				<Tabs defaultValue='create' className='w-full'>
+					<TabsList className='bg-tabs mb-4 h-[50px] w-full'>
 						<TabsTrigger value='create'>Создать</TabsTrigger>
 						<TabsTrigger value='join'>У меня есть код</TabsTrigger>
 					</TabsList>
-					<TabsContent value='create'>
-						<form action={finishAction} className='auth-form'>
-							<div className='w-full'>
-								<div className='brand-mark text-button mb-4 rounded-[14px] border-none'>
-									<Home className='size-7' />
+
+					<TabsContent value='create' className=''>
+						<div className='create-card tablet:border-0 tablet:bg-none p-4'>
+							<form action={finishAction} className='auth-form items-stretch'>
+								<div className='w-full'>
+									<div className='brand-mark text-button mb-4 rounded-[14px] border-none'>
+										<Home className='size-7' />
+									</div>
+									<span className='m-0 text-[19px]'>Создайте семью</span>
+									<p className='text-label mx-0 mt-[5px] mb-[19px] text-[11px]'>
+										Выберите имя, которое оба узнаете.
+									</p>
 								</div>
-								<span className='m-0 text-[19px]'>Создайте семью</span>
-								<p className='text-label mx-0 mt-[5px] mb-[19px] text-[11px]'>
-									Выберите имя, которое оба узнаете.
-								</p>
-							</div>
-							<TextField
-								label='Название семьи'
-								name='familyName'
-								placeholder='Ивановы'
-								onChange={(event) => setFamilyNameAction(event.target.value)}
-							/>
-							{error && <p className='text-danger text-sm'>{error}</p>}
-							<Button type='submit'>
-								Создать семью <ChevronRight className='size-4' />
-							</Button>
-						</form>
-					</TabsContent>
-					<TabsContent value='join'>
-						<div className='w-full'>
-							<div className='brand-mark text-button mb-4 rounded-[14px] border-none'>
-								<UsersRound className='size-7' />
-							</div>
-							<span className='m-0 text-[19px]'>Присоединитесь к семье</span>
-							<p className='text-label mx-0 mt-[5px] mb-[19px] text-[11px]'>
-								Попросите у своего партнёра его персональный код-приглашение.
-							</p>
+								<TextField
+									label='Название семьи'
+									name='familyName'
+									placeholder='Ивановы'
+									onChange={(event) => setFamilyNameAction(event.target.value)}
+								/>
+								{error && <p className='text-danger text-sm'>{error}</p>}
+
+								<SubmitButton>
+									<>
+										Создать семью <ChevronRight className='size-4' />
+									</>
+								</SubmitButton>
+							</form>
 						</div>
-						<form action={finishAction} className='auth-form'>
-							<TextField label='Код приглашения' name='code' placeholder='560493' />
-							{error && <p className='text-danger text-sm'>{error}</p>}
-							<Button type='submit'>
-								Войти в семью <ChevronRight className='size-4' />
-							</Button>
-						</form>
+					</TabsContent>
+
+					<TabsContent value='join'>
+						<div className='create-card tablet:border-0 tablet:bg-none p-4'>
+							<form action={finishAction} className='auth-form items-stretch'>
+								<div className='w-full'>
+									<div className='brand-mark text-button mb-4 rounded-[14px] border-none'>
+										<UsersRound className='size-7' />
+									</div>
+									<span className='m-0 text-[19px]'>Присоединитесь к семье</span>
+									<p className='text-label mx-0 mt-[5px] mb-[19px] text-[11px]'>
+										Попросите у своего партнёра его персональный код-приглашение.
+									</p>
+								</div>
+								<TextField label='Код приглашения' name='code' placeholder='560493' />
+								{error && <p className='text-danger text-sm'>{error}</p>}
+
+								<SubmitButton>
+									<>
+										Войти в семью <ChevronRight className='size-4' />
+									</>
+								</SubmitButton>
+							</form>
+						</div>
 					</TabsContent>
 				</Tabs>
-			</div>
-		</div>
+			}
+		/>
 	);
 }
