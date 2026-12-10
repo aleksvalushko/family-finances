@@ -56,3 +56,11 @@ export const PERIODS = [
 	{ code: MONTH, label: 'Месяц', description: 'Сбалансированный обзор' },
 	{ code: YEAR, label: 'Год', description: 'Долгосрочная перспектива' },
 ] as const;
+
+export const DEFAULT_CATEGORIES = [
+	{ name: 'Продукты', icon: 'Groceries', type: EXPENSE },
+	{ name: 'Транспорт', icon: 'CarFront', type: EXPENSE },
+	{ name: 'Дом', icon: 'Home', type: EXPENSE },
+	{ name: 'Кафе', icon: 'Coffee', type: EXPENSE },
+	{ name: 'Зарплата', icon: 'Banknote', type: INCOME },
+] as const;

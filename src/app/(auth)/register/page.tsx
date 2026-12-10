@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { RegisterFlow } from '@/components/auth/RegisterFlow';
+import { DEFAULT_CATEGORIES } from '@/constants';
 
 export default async function RegisterPage() {
 	async function signUp(formData: FormData) {
@@ -30,12 +31,27 @@ export default async function RegisterPage() {
 
 			const { error: updateError } = await supabase
 				.from('profiles')
-				.update({ family_id: family.id })
+				.update({ family_id: family.id, email })
 				.eq('id', data.user.id);
 
 			if (updateError) return { error: 'Не удалось привязать семью' };
 
-			return { inviteCode: family.invite_code };
+			const { error: categoriesError } = await supabase.from('categories').insert(
+				DEFAULT_CATEGORIES.map((item) => ({
+					family_id: family.id,
+					name: item.name,
+					icon: item.icon,
+					type: item.type,
+				}))
+			);
+
+			if (categoriesError) return { error: 'Не удалось создать категории' };
+
+			return {
+				mode: 'create' as const,
+				familyName: familyName,
+				inviteCode: family.invite_code,
+			};
 		}
 
 		const { data: familyId, error: joinError } = await supabase.rpc('join_family', { code });
@@ -44,13 +60,19 @@ export default async function RegisterPage() {
 
 		const { data: family, error: familyError } = await supabase
 			.from('families')
-			.select('invite_code')
+			.select('name, invite_code')
 			.eq('id', familyId)
 			.single();
 
 		if (familyError || !family) return { error: 'Не удалось получить код приглашения' };
 
-		return { inviteCode: family.invite_code };
+		await supabase.from('profiles').update({ email }).eq('id', data.user.id);
+
+		return {
+			mode: 'join' as const,
+			familyName: family.name,
+			inviteCode: family.invite_code,
+		};
 	}
 
 	return <RegisterFlow signUpAction={signUp} />;

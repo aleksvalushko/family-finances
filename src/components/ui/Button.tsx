@@ -11,7 +11,7 @@ const buttonVariants = cva(
 					'justify-center rounded-[15px] bg-button text-[13px] font-extrabold text-black shadow-button-sm disabled:bg-surface-2 disabled:text-muted-fg disabled:shadow-none',
 				ghost:
 					// остальное прозрачное: ячейки сетки, стрелки, «удалить», «добавить лимит», keypad
-					'justify-center rounded-[15px] bg-transparent text-[13px] font-extrabold text-foreground shadow-none hover:bg-muted',
+					'justify-center rounded-[15px] bg-transparent text-[13px] font-extrabold text-foreground shadow-none hover:bg-surface-2',
 				soft:
 					// analytics (и похожие «кнопки-карточки» с контентом слева и стрелкой справа)
 					'justify-between rounded-[18px] bg-transparent text-foreground shadow-none',

@@ -27,7 +27,7 @@ async function HomeContent() {
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('family_id')
+		.select('family_id, display_name')
 		.eq('id', user.id)
 		.single();
 
@@ -68,7 +68,11 @@ async function HomeContent() {
 	return (
 		<SplitPage
 			header={
-				<FamilyPagesHeader eyebrow='Наш бюджет' title={title} userName={user.user_metadata.name} />
+				<FamilyPagesHeader
+					eyebrow='Наш бюджет'
+					title={title}
+					userName={profile?.display_name ?? ''}
+				/>
 			}
 			left={
 				<HomeBalanceCard

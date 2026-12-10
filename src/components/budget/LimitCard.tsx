@@ -25,10 +25,7 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 
 	const localLimit = limit ? limit : 0;
 	const localSpent = spent || 0;
-	const limitRemaining = useMemo(
-		() => (localLimit && localSpent ? +localLimit - localSpent : 0),
-		[localLimit, localSpent]
-	);
+	const limitRemaining = Number(localLimit) - localSpent;
 	const limitTone = useMemo(() => tone(+localLimit, localSpent), [localLimit, localSpent]);
 	const limitWidth = useMemo(() => width(+localLimit, localSpent), [localLimit, localSpent]);
 
@@ -75,11 +72,9 @@ export function LimitCard({ category, limit, spent, limitId, interactive = true 
 						Потрачено {spent} {currency}
 					</span>
 					<span className={textColor}>
-						{limitRemaining === 0
-							? `${formatMoneyNumber(Number(localLimit))} осталось`
-							: limitRemaining > 0
-								? `${formatMoneyNumber(limitRemaining)} осталось`
-								: `Превышено на ${formatMoneyNumber(limitRemaining)}`}
+						{limitRemaining >= 0
+							? `${formatMoneyNumber(limitRemaining)} осталось`
+							: `Превышено на ${formatMoneyNumber(Math.abs(limitRemaining))}`}
 					</span>
 				</div>
 			</div>

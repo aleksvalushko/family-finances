@@ -115,6 +115,23 @@ export async function updateProfile(profileInfo: PROFILE_TYPE) {
 	if (error) return { error: error.message };
 	if (!data?.length) return { error: 'Запись не найдена' };
 
+	const nextFamilyName = profileInfo.familyName?.trim();
+
+	if (nextFamilyName) {
+		const { data: renamed, error: renameError } = await supabase
+			.from('families')
+			.update({ name: nextFamilyName })
+			.eq('id', profile.family_id)
+			.eq('created_by', user.id)
+			.select('id');
+
+		if (renameError) return { error: renameError.message };
+		if (!renamed?.length) return { error: 'Название может менять только владелец' };
+	}
+
+	revalidatePath('/');
+	revalidatePath('/budget');
+	revalidatePath('/activity');
 	revalidatePath('/more');
 	revalidatePath('/profile');
 	redirect('/more');

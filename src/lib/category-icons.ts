@@ -20,6 +20,13 @@ import {
 	Settings,
 	LogOut,
 	type LucideIcon,
+	Hamburger,
+	Swords,
+	ShoppingCartPlus,
+	ShieldPlus,
+	RadioTower,
+	CreditCardMinus,
+	Repeat2,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -44,9 +51,22 @@ export const categoryIcons = {
 	Cat,
 	Settings,
 	LogOut,
+	Hamburger,
+	Swords,
+	ShoppingCartPlus,
+	ShieldPlus,
+	RadioTower,
+	CreditCardMinus,
+	Repeat2,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
+
+const HIDDEN_FROM_PICKER = new Set<CategoryIconName>(['Settings', 'LogOut']);
+
+export const categoryPickerNames = (Object.keys(categoryIcons) as CategoryIconName[]).filter(
+	(name) => !HIDDEN_FROM_PICKER.has(name)
+);
 
 function isCategoryIconName(name: string): name is CategoryIconName {
 	return Object.hasOwn(categoryIcons, name);

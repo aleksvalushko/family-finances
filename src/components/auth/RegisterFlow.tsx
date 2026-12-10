@@ -6,8 +6,14 @@ import { NameStep } from '@/components/auth/NameStep';
 import { FinishStep } from '@/components/auth/FinishStep';
 import { CreatedFamily } from '@/components/auth/CreatedFamily';
 import { signUpSchema } from '@/lib/auth-schema';
+import { JoinedFamily } from '@/components/auth/JoinedFamily';
 
-type SignUpResult = { error?: string; inviteCode?: string };
+type SignUpResult = {
+	error?: string;
+	mode?: 'create' | 'join';
+	familyName?: string;
+	inviteCode?: string;
+};
 
 export function RegisterFlow({
 	signUpAction,
@@ -21,6 +27,7 @@ export function RegisterFlow({
 	const [name, setName] = useState('');
 	const [familyName, setFamilyName] = useState('');
 	const [inviteCode, setInviteCode] = useState('');
+	const [mode, setMode] = useState<'create' | 'join' | null>(null);
 
 	function reset() {
 		setStep(0);
@@ -57,7 +64,9 @@ export function RegisterFlow({
 			return;
 		}
 
-		setInviteCode(result.inviteCode);
+		setMode(result.mode ?? 'create');
+		setFamilyName(result.familyName ?? familyName);
+		setInviteCode(result.inviteCode ?? '');
 		setStep(3);
 	}
 
@@ -89,9 +98,19 @@ export function RegisterFlow({
 	}
 
 	if (step === 2) {
-		return <FinishStep setFamilyNameAction={setFamilyName} finishAction={finish} error={error} />;
+		return (
+			<FinishStep
+				setFamilyNameAction={setFamilyName}
+				finishAction={finish}
+				error={error}
+				setStepAction={setStep}
+			/>
+		);
 	}
 
+	if (mode === 'join') {
+		return <JoinedFamily familyName={familyName} resetAction={reset} />;
+	}
 	return (
 		<CreatedFamily
 			familyName={familyName}

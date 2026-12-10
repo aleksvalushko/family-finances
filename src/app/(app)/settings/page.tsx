@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/ui/BackButton';
 import { StackPage } from '@/components/pages/StackPage';
 import { SquareText } from 'lucide-react';
 import { PreferencesForm } from '@/components/more/PreferencesForm';

@@ -75,19 +75,31 @@ export function LimitDrawerForm({
 		const { start } = getRange(period);
 		const month = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-01`;
 
-		if (draft?.limitId) {
-			await updateBudgetLimit({ id: draft.limitId, amount });
-		} else if (existingLimit) {
-			await updateBudgetLimit({ id: existingLimit.id, amount });
-		} else {
-			await createBudgetLimit({ categoryId: category.id, amount, month });
+		const result = draft?.limitId
+			? await updateBudgetLimit({ id: draft.limitId, amount })
+			: existingLimit
+				? await updateBudgetLimit({ id: existingLimit.id, amount })
+				: await createBudgetLimit({ categoryId: category.id, amount, month });
+
+		if (result?.error) {
+			setLimitError(result.error);
+			return;
 		}
+
 		close();
 	}
 
 	async function onDelete() {
-		if (!draft?.limitId) return;
-		await deleteBudgetLimit(draft.limitId);
+		const id = draft?.limitId ?? existingLimit?.id;
+		if (!id) return;
+
+		const result = await deleteBudgetLimit(id);
+
+		if (result?.error) {
+			setLimitError(result.error);
+			return;
+		}
+
 		close();
 	}
 

@@ -36,10 +36,14 @@ export async function updateSession(request: NextRequest) {
 	const { data } = await supabase.auth.getClaims();
 	const user = data?.claims;
 	const path = request.nextUrl.pathname;
-	const isAuthPage = path.startsWith('/login') || path.startsWith('/register');
+	const isAuthPage =
+		path.startsWith('/login') ||
+		path.startsWith('/register') ||
+		path.startsWith('/forgot-password');
 
 	const isPublicPath =
 		isAuthPage ||
+		path.startsWith('/auth/callback') ||
 		path === '/manifest.webmanifest' ||
 		path === '/sw.js' ||
 		path.startsWith('/icons/');

@@ -41,7 +41,11 @@ export function CreatedFamily({ finishAction, familyName, inviteCode, resetActio
 
 	return (
 		<AuthPage
-			header={<AuthStepChrome step={3} />}
+			header={
+				<div className='tablet:w-[350px]'>
+					<AuthStepChrome step={3} />
+				</div>
+			}
 			appDescription={
 				<ScreenHeading
 					eyebrow='Вы готовы'
@@ -74,7 +78,7 @@ export function CreatedFamily({ finishAction, familyName, inviteCode, resetActio
 							</Button>
 						</div>
 						<p className='text-muted-fg mx-0 mb-[19px] text-[11px]'>
-							Код можно использовать один раз. Позже вы сможете создать еще один в разделе «Ещё».
+							Отправьте этот код партнёру. Он же будет в разделе «Ещё».
 						</p>
 						<Button type='button' onClick={goToFamilyBudget}>
 							Войти в семейный бюджет <ChevronRight className='size-4' />

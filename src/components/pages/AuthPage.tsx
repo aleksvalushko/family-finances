@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 type Props = {
 	header: ReactNode;
 	appDescription: ReactNode;
-	form: ReactNode;
+	form?: ReactNode;
 	pinForm?: boolean;
 };
 

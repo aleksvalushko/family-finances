@@ -38,9 +38,7 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 						variant='ghost'
 						className='flex w-full items-center justify-between rounded-none border-b p-[8px_14px] last:border-b-0'
 						onClick={action.action}>
-						<div
-							className='flex items-center justify-between gap-2'
-							style={{ color: isLogoutButton ? 'danger' : '' }}>
+						<div className='flex items-center justify-between gap-2'>
 							<span
 								className={`flex h-[41px] w-[41px] items-center justify-center rounded-[10px] ${isLogoutButton ? 'bg-danger/50 text-danger' : 'bg-surface-2 text-muted-fg'}`}>
 								<CategoryIcon name={action.icon} className='size-5' />

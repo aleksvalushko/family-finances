@@ -7,17 +7,26 @@ import { ChevronRight, Home, UsersRound } from 'lucide-react';
 import { AuthStepChrome } from '@/components/auth/AuthStepChrome';
 import { AuthPage } from '@/components/pages/AuthPage';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import BackButton from '@/components/ui/BackButton';
 
 type PROPS = {
 	finishAction: string | ((formData: FormData) => void | Promise<void>) | undefined;
 	setFamilyNameAction: (value: string) => void;
 	error?: string | null;
+	setStepAction: (value: number) => void;
 };
 
-export function FinishStep({ finishAction, setFamilyNameAction, error }: PROPS) {
+export function FinishStep({ finishAction, setFamilyNameAction, error, setStepAction }: PROPS) {
 	return (
 		<AuthPage
-			header={<AuthStepChrome step={2} />}
+			header={
+				<div className='flex items-start gap-3'>
+					<BackButton onClick={() => setStepAction(1)} />
+					<div className='tablet:w-[350px]'>
+						<AuthStepChrome step={2} />
+					</div>
+				</div>
+			}
 			appDescription={
 				<ScreenHeading
 					title='Создайте свое семейное пространство'

@@ -26,6 +26,7 @@ export function DrawerForm({
 	const [categoryId, setCategoryId] = useState(draft?.categoryId ?? '');
 	const [type, setType] = useState<TRANSACTION_OPTION_TYPE>(draft?.type ?? EXPENSE);
 	const initialRaw = draft ? draft.amount.toFixed(2).replace('.', ',') : '0';
+	const [error, setError] = useState('');
 
 	async function createTransaction(type: TRANSACTION_OPTION_TYPE) {
 		if (amount <= 0) return;
@@ -44,8 +45,13 @@ export function DrawerForm({
 			categories: category ? { name: category.name, icon: category.icon } : null,
 		};
 
+		if (category && category.type !== type) {
+			setError('Выберите категорию этого типа');
+			return;
+		}
+
+		setError('');
 		addOptimistic(optimisticRow);
-		close();
 
 		const result = draft
 			? await updateTransactionInDB({
@@ -65,42 +71,57 @@ export function DrawerForm({
 
 		if (result?.error) {
 			removeOptimistic(id);
-			console.error(result.error);
+			setError(result.error);
+			return;
 		}
+		close();
 	}
 
 	return (
-		<Tabs value={type} onValueChange={(value) => setType(value as TRANSACTION_OPTION_TYPE)}>
-			<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
-				<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
-				<TabsTrigger value={INCOME}>Доход</TabsTrigger>
-			</TabsList>
-			<TabsContent value={EXPENSE}>
-				<Transaction
-					key={draft?.id ?? 'new'}
-					initialRaw={initialRaw}
-					createTransaction={createTransaction}
-					transactionType={EXPENSE}
-					setAmountAction={setAmount}
-					categoryId={categoryId}
-					setCategoryIdAction={setCategoryId}
-					note={note}
-					setNoteAction={setNote}
-				/>
-			</TabsContent>
-			<TabsContent value={INCOME}>
-				<Transaction
-					key={draft?.id ?? 'new'}
-					initialRaw={initialRaw}
-					createTransaction={createTransaction}
-					transactionType={INCOME}
-					setAmountAction={setAmount}
-					categoryId={categoryId}
-					setCategoryIdAction={setCategoryId}
-					note={note}
-					setNoteAction={setNote}
-				/>
-			</TabsContent>
-		</Tabs>
+		<div className='flex flex-col gap-2'>
+			{error && <p className='text-danger px-2 text-sm'>{error}</p>}
+			<Tabs
+				value={type}
+				onValueChange={(value) => {
+					const next = value as TRANSACTION_OPTION_TYPE;
+					setType(next);
+
+					const selected = categories.find((item) => item.id === categoryId);
+					if (selected && selected.type !== next) {
+						setCategoryId('');
+					}
+				}}>
+				<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
+					<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
+					<TabsTrigger value={INCOME}>Доход</TabsTrigger>
+				</TabsList>
+				<TabsContent value={EXPENSE}>
+					<Transaction
+						key={draft?.id ?? 'new'}
+						initialRaw={initialRaw}
+						createTransaction={createTransaction}
+						transactionType={EXPENSE}
+						setAmountAction={setAmount}
+						categoryId={categoryId}
+						setCategoryIdAction={setCategoryId}
+						note={note}
+						setNoteAction={setNote}
+					/>
+				</TabsContent>
+				<TabsContent value={INCOME}>
+					<Transaction
+						key={draft?.id ?? 'new'}
+						initialRaw={initialRaw}
+						createTransaction={createTransaction}
+						transactionType={INCOME}
+						setAmountAction={setAmount}
+						categoryId={categoryId}
+						setCategoryIdAction={setCategoryId}
+						note={note}
+						setNoteAction={setNote}
+					/>
+				</TabsContent>
+			</Tabs>
+		</div>
 	);
 }

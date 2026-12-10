@@ -5,12 +5,17 @@ import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import TextField from '@/components/ui/TextField';
 import { Suspense, useState } from 'react';
-import { CategoryIcon, CategoryIconName, categoryIcons } from '@/lib/category-icons';
+import {
+	CategoryIcon,
+	CategoryIconName,
+	categoryIcons,
+	categoryPickerNames,
+} from '@/lib/category-icons';
 import { createCategory } from '../../actions';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { EXPENSE, INCOME } from '@/constants';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/ui/BackButton';
 import { SplitPage } from '@/components/pages/SplitPage';
 import { CategoriesNewFallback } from '@/app/(app)/categories/new/CategoriesNewFallback';
 
@@ -26,12 +31,25 @@ function NewCategoryForm() {
 		<form
 			onSubmit={async (event) => {
 				event.preventDefault();
+
+				if (!categoryName.trim()) {
+					setError('Введите название');
+					return;
+				}
+				setError('');
+
 				const response = await createCategory({
 					name: categoryName,
 					icon: selectedIcon,
 					type: categoryType,
 				});
-				if (response) router.back();
+
+				if (response?.error) {
+					setError(response.error);
+					return;
+				}
+
+				router.back();
 			}}
 			className='flex min-h-0 flex-1 flex-col overflow-hidden'>
 			<SplitPage
@@ -93,7 +111,7 @@ function NewCategoryForm() {
 							<span className='text-muted-fg text-[9px]'>Нажмите, чтобы выбрать</span>
 						</div>
 						<div className='icon-picker min-h-0 flex-1 overflow-y-auto'>
-							{(Object.keys(categoryIcons) as CategoryIconName[]).map((name) => {
+							{categoryPickerNames.map((name) => {
 								const Icon = categoryIcons[name];
 								const selected = name === selectedIcon;
 								return (

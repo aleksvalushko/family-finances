@@ -33,7 +33,7 @@ export function Transaction({
 	setNoteAction,
 	initialRaw,
 }: PROPS) {
-	const categories = useCategories();
+	const categories = useCategories().filter((item) => item.type === transactionType);
 	const preferences = usePreferences();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 

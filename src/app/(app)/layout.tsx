@@ -15,6 +15,7 @@ import { PeriodButton } from '@/components/PeriodButton';
 import { LimitsDrawerProvider } from '@/context/LimitsDrawerContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY, MONTH } from '@/constants';
+import { redirect } from 'next/navigation';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
@@ -64,7 +65,7 @@ async function RealtimeSlot() {
 		.eq('id', user.id)
 		.single();
 
-	if (!profile?.family_id) return null;
+	if (!profile?.family_id) redirect('/onboarding');
 
 	return <FamilyRealtime familyId={profile.family_id} />;
 }

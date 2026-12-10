@@ -57,6 +57,10 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
 						<AuthError searchParams={searchParams} />
 					</Suspense>
 
+					<Link href='/forgot-password' className='text-button text-[11px] font-bold'>
+						Забыли пароль?
+					</Link>
+
 					<SubmitButton className='mt-[23px]'>
 						<>
 							Войти <ChevronRight className='size-4' />

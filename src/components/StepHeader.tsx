@@ -1,7 +1,7 @@
 export function StepHeader({ step }: { step: 1 | 2 | 3 }) {
 	return (
 		<div>
-			<div className='flex gap-2'>
+			<div className='tablet:w-[350px] flex gap-2'>
 				<div className={`h-1 flex-1 rounded-full ${step >= 1 ? 'bg-button' : 'bg-white/15'}`} />
 				<div className={`h-1 flex-1 rounded-full ${step >= 2 ? 'bg-button' : 'bg-white/15'}`} />
 			</div>

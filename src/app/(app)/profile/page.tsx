@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { getShortName } from '@/lib/shortName';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/ui/BackButton';
 import { StackPage } from '@/components/pages/StackPage';
 import { SectionHeading } from '@/components/SectionHeading';
 import { ProfileForm } from '@/components/more/ProfileForm';
@@ -54,6 +54,7 @@ async function ProfileContent() {
 
 		const name = String(formData.get('name') ?? '');
 		const email = String(formData.get('email') ?? '');
+		const familyName = String(formData.get('familyName') ?? '').trim();
 		if (!profile) return;
 
 		await updateProfile({
@@ -61,6 +62,7 @@ async function ProfileContent() {
 			email,
 			id: profile.id,
 			familyId: profile.family_id,
+			familyName: isOwner ? familyName : undefined,
 		});
 	}
 
@@ -95,6 +97,8 @@ async function ProfileContent() {
 							key={`${profile.display_name}_${profile.email}`}
 							initialEmail={profile.email ?? ''}
 							initialName={profile.display_name ?? ''}
+							familyName={family?.name ?? ''}
+							isOwner={isOwner}
 						/>
 					</div>
 				</div>
@@ -115,14 +119,18 @@ async function ProfileContent() {
 					<span className='text-muted-fg text-[11px]'>{isOwner ? 'Владелец' : 'Член семьи'}</span>
 				</div>
 
-				<SubmitButton className='mt-[23px]'>
-					<>
-						Сохранить изменения <Check className='size-4' />
-					</>
-				</SubmitButton>
-				<p className='text-muted-fg mt-[11px] text-center text-[10px]'>
-					Только ваш партнёр может видеть ваше имя.
-				</p>
+				<div className='tablet:justify-end flex justify-center'>
+					<div className='tablet:w-[50%] mt-[23px]'>
+						<SubmitButton className='mt-[23px]'>
+							<>
+								Сохранить изменения <Check className='size-4' />
+							</>
+						</SubmitButton>
+						<p className='text-muted-fg mt-[11px] text-center text-[10px]'>
+							Только ваш партнёр может видеть ваше имя.
+						</p>
+					</div>
+				</div>
 			</form>
 		</StackPage>
 	);

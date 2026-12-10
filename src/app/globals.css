@@ -43,7 +43,7 @@
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
 	--sidebar-ring: oklch(0.708 0 0);
-	--brand: linear-gradient(145deg, #2dd4bf33, #0c1e2a80);
+	--brand: linear-gradient(145deg, color-mix(in srgb, var(--button) 20%, transparent), #0c1e2a80);
 	--brand-border: #2dd4bf4d;
 	--tabs: #07101c;
 	--active-tab: #172638;
@@ -51,7 +51,6 @@
 	--drawer-background: #0d1826;
 	--surface-1: #0d1928;
 	--surface-2: #192a3d;
-	/*--surface-2: #132131;*/
 	--muted-fg: #8aa0b5;
 	--surface-card-from: #14273a;
 	--surface-card-to: #0c1928;
@@ -59,6 +58,10 @@
 	--swipe-delete: #9d3544;
 	--surface-3: #101d2c;
 	--expense: #f58b8b;
+	--button-deep: #178d83;
+	--on-button: #052b27;
+	--glow-brand: #2dd4bf1a;
+	--glow-blue: #48619a21;
 }
 
 .dark {
@@ -75,6 +78,7 @@
 	--muted: oklch(0.269 0 0);
 	--danger: #f87171;
 	--warn: #eab308;
+	--button: #2dd4bf;
 	--muted-foreground: oklch(0.708 0 0);
 	--accent: oklch(0.269 0 0);
 	--accent-foreground: oklch(0.985 0 0);
@@ -96,7 +100,7 @@
 	--sidebar-accent-foreground: oklch(0.985 0 0);
 	--sidebar-border: oklch(1 0 0 / 10%);
 	--sidebar-ring: oklch(0.556 0 0);
-	--brand: linear-gradient(145deg, #2dd4bf33, #0c1e2a80);
+	--brand: linear-gradient(145deg, color-mix(in srgb, var(--button) 20%, transparent), #0c1e2a80);
 	--brand-border: #2dd4bf4d;
 	--tabs: #07101c;
 	--active-tab: #172638;
@@ -111,6 +115,10 @@
 	--swipe-edit: #1b5660;
 	--swipe-delete: #9d3544;
 	--expense: #f58b8b;
+	--button-deep: #178d83;
+	--on-button: #052b27;
+	--glow-brand: #2dd4bf1a;
+	--glow-blue: #48619a21;
 }
 
 @theme {
@@ -118,8 +126,8 @@
 	--breakpoint-tablet: 43.75rem; /* 700px */
 	--breakpoint-desktop: 68.75rem; /* 1100px */
 
-	--shadow-button: 0 8px 24px #2dd4bf47;
-	--shadow-button-sm: 0 9px 24px #2dd4bf2e;
+	--shadow-button: 0 8px 24px color-mix(in srgb, var(--button) 28%, transparent);
+	--shadow-button-sm: 0 9px 24px color-mix(in srgb, var(--button) 18%, transparent);
 }
 
 @theme inline {
@@ -205,8 +213,8 @@ html {
 body {
 	font-weight: 500;
 	background:
-		radial-gradient(circle at 85% 24%, #2dd4bf1a, transparent 24%),
-		radial-gradient(circle at -10% 95%, #48619a21, transparent 28%), var(--background);
+		radial-gradient(circle at 85% 24%, var(--glow-brand), transparent 24%),
+		radial-gradient(circle at -10% 95%, var(--glow-blue), transparent 28%), var(--background);
 }
 
 html,
@@ -298,7 +306,7 @@ textarea {
 	}
 
 	.avatar-dot {
-		border: 2px solid black;
+		border: 2px solid var(--background);
 		background: var(--button);
 		border-radius: 50%;
 		width: 8px;
@@ -482,13 +490,19 @@ textarea {
 		padding: 4px 16px;
 		border: 1px solid var(--input-border);
 		border-radius: 20px;
-		background: rgba(16, 28, 43, 0.75);
+		background: color-mix(in srgb, var(--surface-3) 75%, transparent);
 	}
 
 	.family-card {
 		width: 100%;
-		background: radial-gradient(circle at 15% 10%, #2dd4bf21, #0000 45%), #101d2c;
-		border: 1px solid #2dd4bf24;
+		background:
+			radial-gradient(
+				circle at 15% 10%,
+				color-mix(in srgb, var(--button) 13%, transparent),
+				transparent 45%
+			),
+			var(--surface-3);
+		border: 1px solid color-mix(in srgb, var(--button) 14%, transparent);
 		border-radius: 22px;
 		align-items: center;
 		padding: 20px;
@@ -496,8 +510,8 @@ textarea {
 	}
 
 	.family-avatar {
-		color: #052b27;
-		background: linear-gradient(145deg, #2dd4bf, #178d83);
+		color: var(--on-button);
+		background: linear-gradient(145deg, var(--button), var(--button-deep));
 		border-radius: 17px;
 		place-items: center;
 		width: 58px;
@@ -553,7 +567,7 @@ textarea {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+		box-shadow: 0 18px 40px rgb(0 0 0 / 14%);
 	}
 
 	.profile-avatar {
@@ -568,11 +582,11 @@ textarea {
 		font-size: 22px;
 		font-weight: 700;
 		position: relative;
-		box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+		box-shadow: 0 12px 25px rgb(0 0 0 / 25%);
 	}
 
 	.profile-avatar-dot {
-		border: 2px solid black;
+		border: 2px solid var(--background);
 		background: var(--button);
 		border-radius: 50%;
 		width: 10px;

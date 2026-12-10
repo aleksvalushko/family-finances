@@ -12,7 +12,7 @@ import {
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { getExpenseBreakdown } from '@/app/(app)/actions';
 import { ANALYTICS, MONTH } from '@/constants';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/ui/BackButton';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
 import { formatMoneyNumber } from '@/lib/money';

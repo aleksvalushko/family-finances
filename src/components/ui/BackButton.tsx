@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 type ButtonProps = ComponentProps<'button'>;
 
-const BackButton = ({ className }: ButtonProps) => {
+const BackButton = ({ className, onClick }: ButtonProps) => {
 	const router = useRouter();
 
 	return (
@@ -16,7 +16,7 @@ const BackButton = ({ className }: ButtonProps) => {
 			variant='ghost'
 			size='icon'
 			aria-label='Назад'
-			onClick={() => router.back()}
+			onClick={onClick ?? (() => router.back())}
 			className={`border-input-border bg-surface-3 text-muted-fg h-11 w-11 rounded-full border ${className}`}>
 			<ChevronLeft />
 		</Button>

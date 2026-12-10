@@ -18,12 +18,16 @@ export function PreferencesForm({
 }) {
 	const [currency, setCurrency] = useState(initialCurrency);
 	const [period, setPeriod] = useState(initialPeriod);
+	const [error, setError] = useState('');
 
 	const currencySymbol = CURRENCIES.find((curr) => curr.code === currency)?.symbol;
 
 	async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
-		await updatePreferences({ currency, defaultPeriod: period });
+
+		setError('');
+		const result = await updatePreferences({ currency, defaultPeriod: period });
+		if (result?.error) setError(result.error);
 	}
 
 	return (
@@ -104,7 +108,8 @@ export function PreferencesForm({
 				</div>
 			</div>
 
-			<div className='tablet:justify-end flex'>
+			<div className='tablet:justify-end flex justify-center'>
+				{error && <p className='text-danger mt-4 text-sm'>{error}</p>}
 				<SubmitButton className='tablet:w-[50%] mt-[23px]'>
 					<>
 						Сохранить изменения <Check className='size-4' />

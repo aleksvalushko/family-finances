@@ -7,6 +7,7 @@ import { signUpFields } from '@/lib/auth-schema';
 import { AuthStepChrome } from '@/components/auth/AuthStepChrome';
 import { AuthPage } from '@/components/pages/AuthPage';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import BackButton from '@/components/ui/BackButton';
 
 type PROPS = {
 	setStepAction: (value: number) => void;
@@ -28,8 +29,16 @@ export function NameStep({
 	return (
 		<AuthPage
 			header={
-				<div className='tablet:w-[350px]'>
-					<AuthStepChrome step={1} />
+				<div className='flex items-start gap-3'>
+					<BackButton
+						onClick={() => {
+							setErrorAction(null);
+							setStepAction(0);
+						}}
+					/>
+					<div className='tablet:w-[350px]'>
+						<AuthStepChrome step={1} />
+					</div>
 				</div>
 			}
 			appDescription={

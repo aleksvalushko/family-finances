@@ -29,7 +29,7 @@ async function ActivityContent({
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('family_id, default_period')
+		.select('family_id, default_period, display_name')
 		.eq('id', user.id)
 		.single();
 
@@ -65,7 +65,7 @@ async function ActivityContent({
 					<FamilyPagesHeader
 						eyebrow='Все транзакции'
 						title='Активность'
-						userName={user.user_metadata.name}
+						userName={profile?.display_name ?? ''}
 					/>
 					<PeriodHeader period={period} tab={ACTIVITY} />
 				</div>

@@ -35,7 +35,7 @@ async function BudgetContent({
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('family_id, default_period')
+		.select('family_id, default_period, display_name')
 		.eq('id', user.id)
 		.single();
 
@@ -66,7 +66,7 @@ async function BudgetContent({
 					<FamilyPagesHeader
 						eyebrow='Месячный лимит'
 						title='Бюджет'
-						userName={user.user_metadata.name}
+						userName={profile?.display_name ?? ''}
 					/>
 					<PeriodHeader period={period} tab={BUDGET} />
 				</div>
@@ -82,6 +82,8 @@ async function BudgetContent({
 
 			<div className='tablet:grid tablet:grid-cols-2 tablet:gap-4 flex flex-col gap-4'>
 				{limits.map((limit) => {
+					if (!limit.categories) return null;
+
 					const category = {
 						id: limit.categoryId,
 						name: limit.categories.name,

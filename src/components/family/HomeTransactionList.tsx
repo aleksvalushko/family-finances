@@ -46,6 +46,16 @@ export function HomeTransactionList({
 		}
 	}, [serverTransactions, optimistic, removeOptimistic]);
 
+	if (visible.length === 0) {
+		return (
+			<div className='create-card flex min-h-[160px] w-full flex-1 items-center justify-center p-6 text-center'>
+				<p className='text-muted-fg text-[13px]'>
+					Пока нет операций. Нажмите кнопку +, чтобы записать первую.
+				</p>
+			</div>
+		);
+	}
+
 	return (
 		// [&>*:last-child_.border-b] означает «у последнего прямого потомка найди элементы с border-b»
 		<ul className='create-card min-h-0 w-full flex-1 [&>*:last-child_.border-b]:border-b-0'>

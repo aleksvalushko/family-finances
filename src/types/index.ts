@@ -13,6 +13,7 @@ export type PROFILE_TYPE = {
 	email: string;
 	currency?: CURRENCY;
 	defaultPeriod?: PERIOD_MODE;
+	familyName?: string;
 };
 
 export type CATEGORY_TYPE = {
