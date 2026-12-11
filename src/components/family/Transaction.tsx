@@ -2,13 +2,17 @@ import Button from '@/components/ui/Button';
 import { Check, Delete, X } from 'lucide-react';
 import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
-import { TRANSACTION_OPTION_TYPE } from '@/types';
+import { CATEGORY_TYPE, TRANSACTION_OPTION_TYPE } from '@/types';
 import { useCategories } from '@/context/CategoriesContext';
 import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { usePreferences } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY } from '@/constants';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import { useRouter } from 'next/navigation';
+import { useTransactionDrawer } from '@/context/TransactionDrawerContext';
+import { deleteCategory } from '@/app/(app)/actions';
+import { AlertDialog } from '@base-ui/react/alert-dialog';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -35,9 +39,12 @@ export function Transaction({
 }: PROPS) {
 	const categories = useCategories().filter((item) => item.type === transactionType);
 	const preferences = usePreferences();
+	const router = useRouter();
+	const { close } = useTransactionDrawer();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
+	const [heldCategory, setHeldCategory] = useState<CATEGORY_TYPE | null>(null);
 
 	function press(key: string) {
 		if (key === 'back') {
@@ -80,7 +87,48 @@ export function Transaction({
 				categories={categories}
 				selectedId={categoryId}
 				onSelectAction={(item) => setCategoryIdAction(item.id)}
+				onEditAction={(item) => {
+					close();
+					router.push(`/categories/new?id=${item.id}`);
+				}}
+				onDeleteAction={(item) => setHeldCategory(item)}
 			/>
+			<AlertDialog.Root
+				open={heldCategory !== null}
+				onOpenChange={(open) => {
+					if (!open) setHeldCategory(null);
+				}}>
+				<AlertDialog.Portal>
+					<AlertDialog.Backdrop className='fixed inset-0 z-[70] bg-black/60' />
+					<AlertDialog.Popup className='bg-surface-1 border-input-border fixed top-1/2 left-1/2 z-[70] w-[min(320px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border p-4'>
+						<AlertDialog.Title className='text-[16px]'>Удалить категорию</AlertDialog.Title>
+						<AlertDialog.Description className='text-muted-fg mt-2 text-[13px]'>
+							Удалить «{heldCategory?.name}»? Операции останутся.
+						</AlertDialog.Description>
+						<div className='mt-4 flex gap-2'>
+							<Button
+								type='button'
+								variant='delete'
+								onClick={async () => {
+									if (!heldCategory) return;
+
+									const result = await deleteCategory(heldCategory.id);
+									if (result?.error) return;
+
+									if (categoryId === heldCategory.id) setCategoryIdAction('');
+
+									setHeldCategory(null);
+									router.refresh();
+								}}>
+								Удалить
+							</Button>
+							<AlertDialog.Close render={<Button type='button' variant='ghost' />}>
+								Отмена
+							</AlertDialog.Close>
+						</div>
+					</AlertDialog.Popup>
+				</AlertDialog.Portal>
+			</AlertDialog.Root>
 			<AddNewCategoryButton />
 			<div className='mt-[14px]'>
 				<TextField

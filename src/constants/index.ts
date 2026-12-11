@@ -58,9 +58,7 @@ export const PERIODS = [
 ] as const;
 
 export const DEFAULT_CATEGORIES = [
-	{ name: 'Продукты', icon: 'Groceries', type: EXPENSE },
-	{ name: 'Транспорт', icon: 'CarFront', type: EXPENSE },
 	{ name: 'Дом', icon: 'Home', type: EXPENSE },
 	{ name: 'Кафе', icon: 'Coffee', type: EXPENSE },
-	{ name: 'Зарплата', icon: 'Banknote', type: INCOME },
+	{ name: 'Зарплата', icon: 'CircleDollarSign', type: INCOME },
 ] as const;

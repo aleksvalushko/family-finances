@@ -15,6 +15,9 @@ const buttonVariants = cva(
 				soft:
 					// analytics (и похожие «кнопки-карточки» с контентом слева и стрелкой справа)
 					'justify-between rounded-[18px] bg-transparent text-foreground shadow-none',
+				delete:
+					// кнопка удаления для диалогового окна
+					'justify-center rounded-[18px] bg-danger text-foreground text-[13px] shadow-none hover:bg-danger/80',
 			},
 			size: {
 				default: 'h-[52px] w-full px-[17px]',

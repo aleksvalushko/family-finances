@@ -156,7 +156,9 @@ export async function getCategories() {
 	const { data: categories } = await supabase
 		.from('categories')
 		.select('id, name, icon, type')
-		.eq('family_id', profile.family_id);
+		.eq('family_id', profile.family_id)
+		.order('created_at', { ascending: true })
+		.order('id', { ascending: true });
 
 	if (!categories?.length) return [];
 
@@ -194,6 +196,89 @@ export async function createCategory(input: {
 
 	revalidatePath('/');
 	revalidatePath('/activity');
+	return {};
+}
+
+export async function updateCategory(input: { id: string; name: string; icon: CategoryIconName }) {
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const name = input.name.trim();
+
+	if (!name) return { error: 'Введите название' };
+
+	const { error } = await supabase
+		.from('categories')
+		.update({ name, icon: input.icon })
+		.eq('id', input.id)
+		.eq('family_id', profile.family_id);
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/');
+	revalidatePath('/activity');
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
+	return {};
+}
+
+export async function deleteCategory(id: string) {
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { error: transactionsError } = await supabase
+		.from('transactions')
+		.update({ category_id: null })
+		.eq('category_id', id)
+		.eq('family_id', profile.family_id);
+
+	if (transactionsError) return { error: transactionsError.message };
+
+	const { error: limitsError } = await supabase
+		.from('budget_limits')
+		.delete()
+		.eq('category_id', id)
+		.eq('family_id', profile.family_id);
+
+	if (limitsError) return { error: limitsError.message };
+
+	const { error } = await supabase
+		.from('categories')
+		.delete()
+		.eq('id', id)
+		.eq('family_id', profile.family_id);
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/');
+	revalidatePath('/activity');
+	revalidatePath('/budget');
+	revalidatePath('/budget/analytics');
 	return {};
 }
 

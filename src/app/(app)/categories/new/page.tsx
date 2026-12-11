@@ -2,7 +2,7 @@
 
 import Button from '@/components/ui/Button';
 import { Check } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import TextField from '@/components/ui/TextField';
 import { Suspense, useState } from 'react';
 import {
@@ -11,22 +11,32 @@ import {
 	categoryIcons,
 	categoryPickerNames,
 } from '@/lib/category-icons';
-import { createCategory } from '../../actions';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { EXPENSE, INCOME } from '@/constants';
 import { TRANSACTION_OPTION_TYPE } from '@/types';
 import BackButton from '@/components/ui/BackButton';
 import { SplitPage } from '@/components/pages/SplitPage';
 import { CategoriesNewFallback } from '@/app/(app)/categories/new/CategoriesNewFallback';
+import { useCategories } from '@/context/CategoriesContext';
+import { createCategory, updateCategory } from '@/app/(app)/actions';
 
 const MAX_CHARACTERS = 20;
 
 function NewCategoryForm() {
 	const router = useRouter();
-	const [categoryName, setCategoryName] = useState('');
+	const categoryId = useSearchParams().get('id');
+	const existing = useCategories().find((item) => item.id === categoryId) ?? null;
 	const [error, setError] = useState('');
-	const [selectedIcon, setSelectedIcon] = useState<CategoryIconName>('Groceries');
-	const [categoryType, setCategoryType] = useState<TRANSACTION_OPTION_TYPE>(EXPENSE);
+	const [categoryName, setCategoryName] = useState(existing?.name ?? '');
+	const [selectedIcon, setSelectedIcon] = useState<CategoryIconName>(
+		existing?.icon && existing.icon in categoryIcons
+			? (existing.icon as CategoryIconName)
+			: 'Groceries'
+	);
+	const [categoryType, setCategoryType] = useState<TRANSACTION_OPTION_TYPE>(
+		existing?.type ?? EXPENSE
+	);
+
 	return (
 		<form
 			onSubmit={async (event) => {
@@ -36,19 +46,32 @@ function NewCategoryForm() {
 					setError('Введите название');
 					return;
 				}
-				setError('');
 
-				const response = await createCategory({
-					name: categoryName,
-					icon: selectedIcon,
-					type: categoryType,
-				});
+				let response = null;
+
+				if (existing) {
+					response = await updateCategory({
+						id: existing.id,
+						name: categoryName,
+						icon: selectedIcon,
+					});
+				} else {
+					response = await createCategory({
+						name: categoryName,
+						icon: selectedIcon,
+						type: categoryType,
+					});
+				}
 
 				if (response?.error) {
 					setError(response.error);
 					return;
 				}
 
+				setCategoryName('');
+				setError('');
+				setSelectedIcon('Groceries');
+				setCategoryType(EXPENSE);
 				router.back();
 			}}
 			className='flex min-h-0 flex-1 flex-col overflow-hidden'>
@@ -58,7 +81,9 @@ function NewCategoryForm() {
 						<BackButton />
 						<span className='text-center'>
 							<p className='eyebrow'>Настройка</p>
-							<h1 className='text-[24px] font-bold tracking-[-.04em]'>Новая категория</h1>
+							<h1 className='text-[24px] font-bold tracking-[-.04em]'>
+								{existing ? 'Категория' : 'Новая категория'}
+							</h1>
 						</span>
 						<div className='h-[44px] w-[44px]' />
 					</div>
@@ -95,14 +120,16 @@ function NewCategoryForm() {
 								charactersCounter={[categoryName.length, MAX_CHARACTERS]}
 							/>
 						</div>
-						<Tabs
-							value={categoryType}
-							onValueChange={(value) => setCategoryType(value as TRANSACTION_OPTION_TYPE)}>
-							<TabsList className='bg-tabs mt-[15px] h-[50px] w-full shrink-0'>
-								<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
-								<TabsTrigger value={INCOME}>Доход</TabsTrigger>
-							</TabsList>
-						</Tabs>
+						{!existing && (
+							<Tabs
+								value={categoryType}
+								onValueChange={(value) => setCategoryType(value as TRANSACTION_OPTION_TYPE)}>
+								<TabsList className='bg-tabs mt-[15px] h-[50px] w-full shrink-0'>
+									<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
+									<TabsTrigger value={INCOME}>Доход</TabsTrigger>
+								</TabsList>
+							</Tabs>
+						)}
 						<div className='m-[24px_2px_11px] flex shrink-0 flex-row items-end justify-between'>
 							<div>
 								<p className='eyebrow'>Иконка</p>
@@ -130,7 +157,7 @@ function NewCategoryForm() {
 						</div>
 						<div className='mt-4 shrink-0'>
 							<Button type='submit' disabled={!categoryName || !selectedIcon}>
-								Создать категорию <Check className='size-4' />
+								{existing ? 'Сохранить' : 'Создать категорию'} <Check className='size-4' />
 							</Button>
 							<p className='text-muted-fg mt-[10px] text-center text-[9px]'>
 								Эта категория будет доступна для всех членов семьи.
@@ -143,10 +170,15 @@ function NewCategoryForm() {
 	);
 }
 
+function NewCategoryFormGate() {
+	const id = useSearchParams().get('id') ?? 'new';
+	return <NewCategoryForm key={id} />;
+}
+
 export default function NewCategoryPage() {
 	return (
 		<Suspense fallback={<CategoriesNewFallback />}>
-			<NewCategoryForm />
+			<NewCategoryFormGate />
 		</Suspense>
 	);
 }

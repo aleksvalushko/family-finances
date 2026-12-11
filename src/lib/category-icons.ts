@@ -27,6 +27,8 @@ import {
 	RadioTower,
 	CreditCardMinus,
 	Repeat2,
+	Languages,
+	CreditCardPlus,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -58,6 +60,8 @@ export const categoryIcons = {
 	RadioTower,
 	CreditCardMinus,
 	Repeat2,
+	Languages,
+	CreditCardPlus,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
