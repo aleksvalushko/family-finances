@@ -27,7 +27,7 @@ export const COLORS = [
 ] as const;
 
 export const MEMBERS_AVATAR_COLORS = [
-	{ bg: '#2dd4bf26', fg: '#5eead4' }, // teal (как бренд)
+	{ bg: '#2dd4bf26', fg: '#5eead4' }, // teal
 	{ bg: '#818cf826', fg: '#a5b4fc' }, // soft indigo
 	{ bg: '#c084fc26', fg: '#d8b4fe' }, // muted violet
 	{ bg: '#f472b626', fg: '#f9a8d4' }, // soft pink

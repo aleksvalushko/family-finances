@@ -3,7 +3,7 @@ import { Check, Delete, X } from 'lucide-react';
 import { useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { CATEGORY_TYPE, TRANSACTION_OPTION_TYPE } from '@/types';
-import { useCategories } from '@/context/CategoriesContext';
+import { useCategories, useCategoryActions } from '@/context/CategoriesContext';
 import { AddNewCategoryButton } from '@/components/AddNewCategoryButton';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -42,6 +42,7 @@ export function Transaction({
 	const router = useRouter();
 	const { close } = useTransactionDrawer();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
+	const { hideCategory, showCategory } = useCategoryActions();
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
 	const [heldCategory, setHeldCategory] = useState<CATEGORY_TYPE | null>(null);
@@ -112,13 +113,13 @@ export function Transaction({
 								onClick={async () => {
 									if (!heldCategory) return;
 
-									const result = await deleteCategory(heldCategory.id);
-									if (result?.error) return;
-
-									if (categoryId === heldCategory.id) setCategoryIdAction('');
-
+									const id = heldCategory.id;
 									setHeldCategory(null);
-									router.refresh();
+									if (categoryId === id) setCategoryIdAction('');
+									hideCategory(id);
+
+									const result = await deleteCategory(id);
+									if (result?.error) showCategory(id);
 								}}>
 								Удалить
 							</Button>
@@ -153,14 +154,14 @@ export function Transaction({
 						type='button'
 						variant='ghost'
 						size='auto'
-						className='text-foreground h-[38px] rounded-[10px] text-[22px]'
+						className='text-foreground bg-surface-3 h-[38px] rounded-[10px] text-[22px]'
 						onClick={() => press(key)}>
 						{key === 'back' ? <Delete className='size-7' /> : key}
 					</Button>
 				))}
 			</div>
 
-			<SubmitButton>
+			<SubmitButton disabled={+raw <= 0}>
 				<>
 					Сохранить {transactionType === 'expense' ? 'расход' : 'доход'}{' '}
 					<Check className='size-4' />

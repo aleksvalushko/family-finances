@@ -30,7 +30,7 @@ export function AppNav() {
 							<li key={href} className='tablet:w-full tablet:flex-none flex-1'>
 								<Link
 									href={href}
-									className={`tablet:gap-1 tablet:rounded-[16px] tablet:border tablet:px-2 tablet:py-2.5 flex h-full w-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none ${
+									className={`tablet:gap-1 tablet:rounded-[16px] tablet:border tablet:px-2 tablet:py-2.5 active:bg-button/10 flex h-full w-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none transition-transform active:scale-[0.97] ${
 										active
 											? 'text-button tablet:border-transparent tablet:bg-button/10'
 											: 'text-label tablet:border-transparent'

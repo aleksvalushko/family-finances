@@ -7,11 +7,11 @@ import { type ComponentProps } from 'react';
 
 type PROPS = ComponentProps<'button'>;
 
-export function SubmitButton({ children, className }: PROPS) {
+export function SubmitButton({ children, disabled, className }: PROPS) {
 	const { pending } = useFormStatus();
 
 	return (
-		<Button type='submit' className={className} disabled={pending}>
+		<Button type='submit' className={className} disabled={pending || disabled}>
 			{pending ? <ButtonLoader /> : children}
 		</Button>
 	);

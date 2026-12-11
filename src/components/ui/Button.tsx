@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import { cva, VariantProps } from 'class-variance-authority';
 
 const buttonVariants = cva(
-	'inline-flex cursor-pointer items-center gap-[7px] disabled:cursor-not-allowed disabled:opacity-50',
+	'inline-flex cursor-pointer touch-manipulation items-center gap-[7px] transition-transform duration-100 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
 	{
 		variants: {
 			variant: {

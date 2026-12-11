@@ -224,6 +224,11 @@ body {
 	-webkit-touch-callout: none;
 }
 
+button,
+a {
+	-webkit-tap-highlight-color: transparent;
+}
+
 input,
 textarea {
 	-webkit-user-select: text;

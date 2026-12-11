@@ -1,6 +1,5 @@
 'use client';
 
-import Button from '@/components/ui/Button';
 import { Check } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import TextField from '@/components/ui/TextField';
@@ -19,6 +18,7 @@ import { SplitPage } from '@/components/pages/SplitPage';
 import { CategoriesNewFallback } from '@/app/(app)/categories/new/CategoriesNewFallback';
 import { useCategories } from '@/context/CategoriesContext';
 import { createCategory, updateCategory } from '@/app/(app)/actions';
+import { SubmitButton } from '@/components/ui/SubmitButton';
 
 const MAX_CHARACTERS = 20;
 
@@ -156,9 +156,9 @@ function NewCategoryForm() {
 							})}
 						</div>
 						<div className='mt-4 shrink-0'>
-							<Button type='submit' disabled={!categoryName || !selectedIcon}>
+							<SubmitButton disabled={!categoryName || !selectedIcon}>
 								{existing ? 'Сохранить' : 'Создать категорию'} <Check className='size-4' />
-							</Button>
+							</SubmitButton>
 							<p className='text-muted-fg mt-[10px] text-center text-[9px]'>
 								Эта категория будет доступна для всех членов семьи.
 							</p>
