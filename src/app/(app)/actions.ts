@@ -613,29 +613,50 @@ export async function getExpenseBreakdown(
 
 	const { data: rows } = await supabase
 		.from('transactions')
-		.select('amount, category_id, categories(name, icon)')
+		.select('amount, category_id, categories(name, icon), note, created_at')
 		.eq('family_id', profile.family_id)
 		.eq('type', 'expense')
 		.gte('created_at', start.toISOString())
 		.lt('created_at', end.toISOString());
 
-	const map = new Map<string, { name: string; icon: string | null; amount: number }>();
+	type BUCKET = {
+		id: string;
+		name: string;
+		icon: string | null;
+		amount: number;
+		entries: { note: string | null; amount: number; createdAt: string }[];
+	};
+
+	const map = new Map<string, BUCKET>();
 
 	for (const row of rows ?? []) {
 		const key = row.category_id ?? 'other';
 		const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
-		const prev = map.get(key);
 		const amount = Number(row.amount);
+		const entry = {
+			note: row.note,
+			amount,
+			createdAt: row.created_at,
+		};
+
+		const prev = map.get(key);
 
 		if (prev) {
 			prev.amount += amount;
+			prev.entries.push(entry);
 		} else {
 			map.set(key, {
+				id: key,
 				name: key === 'other' ? 'Другое' : (category?.name ?? 'Другое'),
 				icon: category?.icon ?? null,
 				amount,
+				entries: [entry],
 			});
 		}
+	}
+
+	for (const bucket of map.values()) {
+		bucket.entries.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
 	}
 
 	const items = [...map.values()].sort((a, b) => b.amount - a.amount);
@@ -644,12 +665,13 @@ export async function getExpenseBreakdown(
 	return {
 		total,
 		items: items.map((item, i) => ({
-			...item,
+			id: item.id,
 			name: item.name,
 			value: item.amount,
+			percent: total > 0 ? Math.round((item.amount / total) * 100) : 0,
 			color: COLORS[i % COLORS.length],
 			fill: COLORS[i % COLORS.length],
-			percent: total > 0 ? Math.round((item.amount / total) * 100) : 0,
+			entries: item.entries.map(({ note, amount }) => ({ note, amount })),
 		})),
 	};
 }

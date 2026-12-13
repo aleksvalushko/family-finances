@@ -60,7 +60,7 @@ export function AppDrawer({ open, onCloseAction, eyebrow, title, children, trigg
 								</Drawer.Close>
 							</div>
 						</Drawer.Title>
-						<Drawer.Content className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+						<Drawer.Content className='-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain'>
 							{children}
 						</Drawer.Content>
 					</Drawer.Popup>

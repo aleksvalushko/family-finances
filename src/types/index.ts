@@ -70,13 +70,20 @@ export type BUDGET_LIMIT_DRAFT = {
 	limitId?: string;
 };
 
+export type BREAKDOWN_ENTRY = {
+	note: string | null;
+	amount: number;
+};
+
+
 export type BREAKDOWN_ITEM = {
-	// key: string; // без categoryId или 'other'
+	id: string;
 	name: string;
 	value: number;
-	percent: number; // от total
+	percent: number;
 	fill: string;
 	color: string;
+	entries: BREAKDOWN_ENTRY[];
 };
 
 export type PREFERENCES = {

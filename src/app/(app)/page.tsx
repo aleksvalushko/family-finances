@@ -33,10 +33,9 @@ async function HomeContent() {
 
 	let income = 0;
 	let expense = 0;
+	let carryOver = 0;
 
 	const { start, end } = currentMonth();
-
-	let carryOver = 0;
 
 	if (profile?.family_id) {
 		const { data: rows } = await supabase

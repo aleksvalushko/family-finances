@@ -15,11 +15,11 @@ import { ANALYTICS, MONTH } from '@/constants';
 import BackButton from '@/components/ui/BackButton';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
-import { formatMoneyNumber } from '@/lib/money';
 import { AnalyticsFallback } from '@/app/(app)/budget/analytics/AnalyticsFallback';
 import { SplitPage } from '@/components/pages/SplitPage';
 import { SectionHeading } from '@/components/SectionHeading';
 import { redirect } from 'next/navigation';
+import { CategoryBreakdown } from '@/components/budget/CategoryBreakdown';
 
 async function AnalyticsContent({
 	searchParams,
@@ -129,29 +129,7 @@ async function AnalyticsContent({
 				itemsLength ? (
 					<div className='create-card flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4'>
 						<SectionHeading eyebrow='Распределение' title='По категориям' />
-						<ul className='min-h-0 flex-1 overflow-y-auto'>
-							{transactions.items.map((item, index) => {
-								return (
-									<li
-										key={`${item?.name}_${index}`}
-										className='border-input-border flex h-[48px] items-center justify-between border-b last:border-b-0'>
-										<div className='flex items-center gap-4'>
-											<div
-												className='h-[7px] w-[7px] rounded'
-												style={{ backgroundColor: item.color }}></div>
-											<span className='text-[13px] font-bold'>{item.name}</span>
-										</div>
-										<div className='flex items-center gap-8'>
-											<div className='flex items-center gap-1 text-[13px]'>
-												<span>{formatMoneyNumber(item.value)}</span>
-												<span>{currency}</span>
-											</div>
-											<span className='text-muted-fg text-[10px]'>{item.percent}%</span>
-										</div>
-									</li>
-								);
-							})}
-						</ul>
+						<CategoryBreakdown items={transactions.items} currency={currency} />
 					</div>
 				) : null
 			}
