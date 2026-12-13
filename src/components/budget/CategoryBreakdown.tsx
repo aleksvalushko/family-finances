@@ -11,7 +11,7 @@ export function CategoryBreakdown({ items, currency }: PROPS) {
 	const [openId, setOpenId] = useState<string | null>(null);
 
 	return (
-		<ul className='min-h-0 flex-1 overflow-y-auto overflow-hidden'>
+		<ul className='min-h-0 flex-1 overflow-hidden overflow-y-auto'>
 			{items.map((item) => {
 				const open = openId === item.id;
 
@@ -44,12 +44,8 @@ export function CategoryBreakdown({ items, currency }: PROPS) {
 								{item.entries.map((entry, index) => {
 									const note = entry.note?.trim();
 									return (
-										<li
-											key={index}
-											className='flex items-start justify-between gap-4 py-1.5 pl-7'>
-											<span className='text-muted-fg min-w-0 text-[11px]'>
-												{note ? note : '—'}
-											</span>
+										<li key={index} className='flex items-start justify-between gap-4 py-1.5 pl-7'>
+											<span className='text-muted-fg min-w-0 text-[11px]'>{note ? note : '—'}</span>
 											<span className='shrink-0 text-[11px]'>
 												{formatMoneyNumber(entry.amount)} {currency}
 											</span>

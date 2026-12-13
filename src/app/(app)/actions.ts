@@ -656,7 +656,9 @@ export async function getExpenseBreakdown(
 	}
 
 	for (const bucket of map.values()) {
-		bucket.entries.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+		bucket.entries.sort((a, b) =>
+			a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0
+		);
 	}
 
 	const items = [...map.values()].sort((a, b) => b.amount - a.amount);

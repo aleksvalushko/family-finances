@@ -75,7 +75,6 @@ export type BREAKDOWN_ENTRY = {
 	amount: number;
 };
 
-
 export type BREAKDOWN_ITEM = {
 	id: string;
 	name: string;
