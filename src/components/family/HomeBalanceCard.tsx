@@ -56,7 +56,7 @@ export function HomeBalanceCard({
 				</h2>
 			</div>
 			<div className='border-input-border mt-[23px] border-t'>
-				{carryOver && (
+				{!!carryOver && (
 					<div className='pt-[18px]'>
 						<div className='flex items-center gap-x-1'>
 							<span className='meta-dot carry-over-dot'></span>
