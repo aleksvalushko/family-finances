@@ -36,6 +36,8 @@ async function HomeContent() {
 
 	const { start, end } = currentMonth();
 
+	let carryOver = 0;
+
 	if (profile?.family_id) {
 		const { data: rows } = await supabase
 			.from('transactions')
@@ -48,6 +50,17 @@ async function HomeContent() {
 			const amount = Number(row.amount);
 			if (row.type === 'income') income += amount;
 			else expense += amount;
+		}
+
+		const { data: prior } = await supabase
+			.from('transactions')
+			.select('amount, type')
+			.eq('family_id', profile.family_id)
+			.lt('created_at', start.toISOString());
+
+		for (const row of prior ?? []) {
+			const amount = Number(row.amount);
+			carryOver += row.type === 'income' ? amount : -amount;
 		}
 	}
 
@@ -76,6 +89,7 @@ async function HomeContent() {
 			}
 			left={
 				<HomeBalanceCard
+					carryOver={carryOver}
 					income={income}
 					expense={expense}
 					serverTransactions={latestTransactions}

@@ -344,6 +344,11 @@ textarea {
 		border-radius: 50%;
 	}
 
+	.carry-over-dot {
+		background: var(--sidebar-primary);
+		box-shadow: 0 0 10px var(--sidebar-primary);
+	}
+
 	.income-dot {
 		background: var(--button);
 		box-shadow: 0 0 10px var(--button);
