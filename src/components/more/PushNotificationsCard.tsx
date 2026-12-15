@@ -160,9 +160,7 @@ export function PushNotificationsCard({ initialTime }: { initialTime: string }) 
 					await saveSubscription(subscription);
 				} catch (caught) {
 					if (!cancelled) {
-						setError(
-							caught instanceof Error ? caught.message : 'Не удалось сохранить подписку'
-						);
+						setError(caught instanceof Error ? caught.message : 'Не удалось сохранить подписку');
 					}
 				}
 				if (!cancelled) setEnabled(true);
@@ -179,8 +177,7 @@ export function PushNotificationsCard({ initialTime }: { initialTime: string }) 
 	let hint =
 		'Выключены. Включите, чтобы в выбранное время получать напоминание и сообщения о новых операциях семьи';
 	if (unsupported) hint = 'Этот браузер не поддерживает уведомления';
-	else if (needsInstall)
-		hint = 'Установите приложение на экран Домой и откройте его оттуда';
+	else if (needsInstall) hint = 'Установите приложение на экран Домой и откройте его оттуда';
 	else if (denied)
 		hint = 'Уведомления запрещены. Разрешите их в настройках телефона для приложения «Финансы»';
 	else if (enabled) hint = 'Включены на этом устройстве';
@@ -188,10 +185,7 @@ export function PushNotificationsCard({ initialTime }: { initialTime: string }) 
 	return (
 		<div className='settings-card flex items-center justify-between'>
 			<div className='flex flex-col items-start'>
-				<SectionHeading
-					eyebrow='Уведомления'
-					title='На этом устройстве'
-				/>
+				<SectionHeading eyebrow='Уведомления' title='На этом устройстве' />
 				<p className='text-muted-fg m-[6px_0_0] text-[10px]'>{hint}</p>
 				{error ? <p className='text-danger mt-2 text-[10px]'>{error}</p> : null}
 			</div>

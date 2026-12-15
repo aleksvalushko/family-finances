@@ -5,9 +5,9 @@ import Input from '@/components/ui/Input';
 import { createClient } from '@/lib/supabase/client';
 
 export function ReminderTimeField({
-																		initialTime,
-																		disabled,
-																	}: {
+	initialTime,
+	disabled,
+}: {
 	initialTime: string;
 	disabled: boolean;
 }) {
@@ -42,7 +42,7 @@ export function ReminderTimeField({
 			<Input
 				id='reminder-time'
 				type='time'
-				className='reminder-time text-white border-0 h-fit bg-transparent rounded-[5px]'
+				className='reminder-time h-fit rounded-[5px] border-0 bg-transparent text-white'
 				step={60}
 				value={value}
 				disabled={disabled}

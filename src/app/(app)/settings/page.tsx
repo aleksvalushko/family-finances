@@ -20,7 +20,9 @@ async function SettingsContent() {
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('id, display_name, email, family_id, created_at, currency, default_period, reminder_time')
+		.select(
+			'id, display_name, email, family_id, created_at, currency, default_period, reminder_time'
+		)
 		.eq('id', user.id)
 		.single();
 

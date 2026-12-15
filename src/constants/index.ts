@@ -9,21 +9,30 @@ export const ACTIVITY = 'activity';
 export const BUDGET = 'budget';
 export const ANALYTICS = 'budget/analytics';
 export const COLORS = [
-	'#2dd4bf', // teal
-	'#a78bfa', // violet
-	'#fb923c', // orange
-	'#60a5fa', // blue
-	'#f472b6', // pink
-	'#34d399', // emerald
-	'#facc15', // yellow
-	'#38bdf8', // sky
-	'#c084fc', // purple
-	'#f87171', // red
-	'#4ade80', // green
-	'#e879f9', // fuchsia
-	'#22d3ee', // cyan
-	'#fdba74', // peach
-	'#818cf8', // indigo
+	'#f43f5e', // розовый
+	'#22c55e', // зелёный
+	'#3b82f6', // синий
+	'#f59e0b', // янтарный
+	'#a855f7', // фиолетовый
+	'#14b8a6', // бирюзовый
+	'#ef4444', // красный
+	'#84cc16', // лайм
+	'#0ea5e9', // голубой
+	'#f97316', // оранжевый
+	'#d946ef', // фуксия
+	'#eab308', // жёлтый
+	'#6366f1', // индиго
+	'#10b981', // изумрудный
+	'#ec4899', // маджента
+	'#06b6d4', // циан
+	'#fb7185', // коралловый
+	'#8b5cf6', // сиреневый
+	'#65a30d', // оливковый
+	'#f472b6', // ярко-розовый
+	'#2563eb', // насыщенный синий
+	'#facc15', // золотой
+	'#c026d3', // пурпурный
+	'#2dd4bf', // аквамарин
 ] as const;
 
 export const MEMBERS_AVATAR_COLORS = [

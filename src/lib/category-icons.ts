@@ -29,6 +29,7 @@ import {
 	Repeat2,
 	Languages,
 	CreditCardPlus,
+	ChessQueen,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -62,6 +63,7 @@ export const categoryIcons = {
 	Repeat2,
 	Languages,
 	CreditCardPlus,
+	ChessQueen,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
