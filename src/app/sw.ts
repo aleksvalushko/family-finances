@@ -27,3 +27,27 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+self.addEventListener('push', (event) => {
+	const data = event.data?.json() ?? {};
+	event.waitUntil(
+		self.registration.showNotification(data.title ?? 'Семейные финансы', {
+			body: data.body ?? '',
+			icon: '/icons/icon-192.png',
+			data: { url: data.url ?? '/' },
+		})
+	);
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const url = new URL(event.notification.data?.url ?? '/', self.location.origin).href;
+
+	event.waitUntil(
+		self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+			const open = clients.find((client) => client.url.startsWith(self.location.origin));
+			if (open) return open.focus();
+			return self.clients.openWindow(url);
+		})
+	);
+});

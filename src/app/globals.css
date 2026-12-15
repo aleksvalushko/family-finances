@@ -261,6 +261,14 @@ textarea {
 		}
 	}
 
+	.reminder-time::-webkit-calendar-picker-indicator {
+		width: 18px;
+		height: 18px;
+		cursor: pointer;
+		opacity: 0.75;
+		filter: invert(1);
+	}
+
 	.auth-form {
 		@apply flex w-full flex-col items-center gap-y-4 p-0;
 	}

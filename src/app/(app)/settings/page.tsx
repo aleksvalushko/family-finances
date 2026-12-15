@@ -7,6 +7,7 @@ import { SquareText } from 'lucide-react';
 import { PreferencesForm } from '@/components/more/PreferencesForm';
 import { DEFAULT_CURRENCY, DEFAULT_PERIOD_MODE } from '@/constants';
 import { SettingsFallback } from '@/app/(app)/settings/SettingsFallback';
+import { PushNotificationsCard } from '@/components/more/PushNotificationsCard';
 
 async function SettingsContent() {
 	await connection();
@@ -19,7 +20,7 @@ async function SettingsContent() {
 
 	const { data: profile } = await supabase
 		.from('profiles')
-		.select('id, display_name, email, family_id, created_at, currency, default_period')
+		.select('id, display_name, email, family_id, created_at, currency, default_period, reminder_time')
 		.eq('id', user.id)
 		.single();
 
@@ -50,6 +51,7 @@ async function SettingsContent() {
 					</p>
 				</div>
 			</div>
+			<PushNotificationsCard initialTime={profile.reminder_time ?? '20:00:00'} />
 			<PreferencesForm
 				initialCurrency={profile.currency ?? DEFAULT_CURRENCY}
 				initialPeriod={profile.default_period ?? DEFAULT_PERIOD_MODE}

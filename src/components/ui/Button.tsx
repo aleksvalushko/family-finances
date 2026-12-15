@@ -43,5 +43,6 @@ const Button = ({ className, type = 'button', variant, size, ...props }: ButtonP
 		/>
 	);
 };
+
 export { buttonVariants };
 export default Button;
