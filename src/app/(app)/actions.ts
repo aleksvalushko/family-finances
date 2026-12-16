@@ -4,16 +4,19 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import {
 	BREAKDOWN_ITEM,
+	EXPORT_FORMAT,
 	PERIOD_MODE,
 	PROFILE_TYPE,
 	TRANSACTION_DRAFT,
 	TRANSACTION_OPTION_TYPE,
+	TRANSACTION_TYPE,
 } from '@/types';
 import { CategoryIconName } from '@/lib/category-icons';
 import { mapTransactions } from '@/lib/transactions';
 import { currentMonth, getRange, PERIOD } from '@/lib/period';
-import { COLORS, CURRENCIES, CURRENCY_CODE, DAY, MONTH, YEAR } from '@/constants';
+import { COLORS, CURRENCIES, CURRENCY_CODE, DAY, DEFAULT_CURRENCY, MONTH, YEAR } from '@/constants';
 import { redirect } from 'next/navigation';
+import { buildPdf } from '@/lib/export-pdf';
 
 async function spentByCategory(start: Date, end: Date) {
 	const empty = new Map<string, number>();
@@ -718,4 +721,107 @@ export async function updatePreferences(input: {
 	revalidatePath('/more');
 	revalidatePath('/settings');
 	redirect('/more');
+}
+
+function formatInMinsk(iso: string, date?: string) {
+	return date
+		? new Intl.DateTimeFormat('ru-RU', {
+				timeZone: 'Europe/Minsk',
+				day: '2-digit',
+				month: '2-digit',
+				year: 'numeric',
+			}).format(new Date(iso))
+		: new Intl.DateTimeFormat('ru-RU', {
+				timeZone: 'Europe/Minsk',
+				hour: '2-digit',
+				minute: '2-digit',
+				hour12: false,
+			}).format(new Date(iso));
+}
+
+function csvCell(value: string) {
+	if (/[;"\n\r]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
+	return value;
+}
+
+function buildCsv(rows: TRANSACTION_TYPE[], currency: string) {
+	const header = ['Дата', 'Время', 'Тип', 'Категория', 'Заметка', 'Сумма', 'Валюта'].join(';');
+	const lines = rows.map((row) =>
+		[
+			formatInMinsk(row.created_at, 'date'),
+			formatInMinsk(row.created_at),
+			row.type === 'expense' ? 'Расход' : 'Доход',
+			row.categories?.name ?? '',
+			row.note ?? '',
+			Number(row.amount).toFixed(2).replace('.', ','),
+			currency,
+		]
+			.map(csvCell)
+			.join(';')
+	);
+	return `\uFEFF${[header, ...lines].join('\n')}`;
+}
+
+export async function exportTransactionsCsv(period: PERIOD, format: EXPORT_FORMAT) {
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return null;
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id, currency')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return null;
+
+	const currency = profile?.currency ?? DEFAULT_CURRENCY;
+
+	const { start, end } = getRange(period);
+
+	const pageSize = 1000;
+	const rows = [];
+
+	for (let from = 0; ; from += pageSize) {
+		const { data, error } = await supabase
+			.from('transactions')
+			.select('id, amount, type, note, created_at, categories(name, icon), category_id')
+			.eq('family_id', profile.family_id)
+			.gte('created_at', start.toISOString())
+			.lt('created_at', end.toISOString())
+			.order('created_at', { ascending: false })
+			.order('id', { ascending: false })
+			.range(from, from + pageSize - 1);
+
+		if (error) return { error: error.message };
+
+		rows.push(...(data ?? []));
+
+		if (!data || data.length < pageSize) break;
+	}
+
+	let carryOver = 0;
+
+	const { data: prior } = await supabase
+		.from('transactions')
+		.select('amount, type')
+		.eq('family_id', profile.family_id)
+		.lt('created_at', start.toISOString());
+
+	for (const row of prior ?? []) {
+		const amount = Number(row.amount);
+		carryOver += row.type === 'income' ? amount : -amount;
+	}
+
+	const transactions = mapTransactions(rows);
+	const filename = `family-finances-${period.date}.${format}`;
+
+	if (format === 'pdf') {
+		return { base64: await buildPdf(transactions, carryOver, currency, period), filename };
+	}
+	return { csv: buildCsv(transactions, currency), filename };
 }

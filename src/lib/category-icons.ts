@@ -30,6 +30,7 @@ import {
 	Languages,
 	CreditCardPlus,
 	ChessQueen,
+	ArrowDownToLine,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -64,11 +65,12 @@ export const categoryIcons = {
 	Languages,
 	CreditCardPlus,
 	ChessQueen,
+	ArrowDownToLine,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
 
-const HIDDEN_FROM_PICKER = new Set<CategoryIconName>(['Settings', 'LogOut']);
+const HIDDEN_FROM_PICKER = new Set<CategoryIconName>(['Settings', 'ArrowDownToLine', 'LogOut']);
 
 export const categoryPickerNames = (Object.keys(categoryIcons) as CategoryIconName[]).filter(
 	(name) => !HIDDEN_FROM_PICKER.has(name)

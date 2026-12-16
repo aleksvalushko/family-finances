@@ -8,6 +8,8 @@ export const YEAR = 'year';
 export const ACTIVITY = 'activity';
 export const BUDGET = 'budget';
 export const ANALYTICS = 'budget/analytics';
+export const CSV = 'csv';
+export const PDF = 'pdf';
 export const COLORS = [
 	'#dc2e7f',
 	'#22c55e',

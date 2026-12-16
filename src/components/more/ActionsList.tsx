@@ -4,6 +4,9 @@ import { CategoryIcon } from '@/lib/category-icons';
 import { ChevronRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { useRouter } from 'next/navigation';
+import { AppDrawer } from '@/components/AppDrawer';
+import { ExportDrawerForm } from '@/components/more/ExportDrawerForm';
+import { usePeriodDrawer } from '@/context/PeriodDrawerContext';
 
 type ACTIONS_TYPE = {
 	icon: string;
@@ -13,12 +16,18 @@ type ACTIONS_TYPE = {
 
 export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 	const router = useRouter();
+	const { open, close, openChoose } = usePeriodDrawer();
 
 	const ACTIONS: ACTIONS_TYPE[] = [
 		{
 			icon: 'Settings',
 			name: 'Настройки приложения',
 			action: () => router.push('/settings'),
+		},
+		{
+			icon: 'ArrowDownToLine',
+			name: 'Экспорт данных',
+			action: openChoose,
 		},
 		{
 			icon: 'LogOut',
@@ -51,6 +60,9 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 					</Button>
 				);
 			})}
+			<AppDrawer open={open} onCloseAction={close} eyebrow='Отчет' title='Экспорт данных'>
+				<ExportDrawerForm key={String(open)} closeAction={close} />
+			</AppDrawer>
 		</div>
 	);
 }

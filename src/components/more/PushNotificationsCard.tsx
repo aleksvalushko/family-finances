@@ -183,7 +183,7 @@ export function PushNotificationsCard({ initialTime }: { initialTime: string }) 
 	else if (enabled) hint = 'Включены на этом устройстве';
 
 	return (
-		<div className='settings-card flex flex-col items-start justify-between gap-4 tablet:flex-row tablet:items-center'>
+		<div className='settings-card tablet:flex-row tablet:items-center flex flex-col items-start justify-between gap-4'>
 			<div className='flex flex-col items-start'>
 				<SectionHeading eyebrow='Уведомления' title='На этом устройстве' />
 				<p className='text-muted-fg m-[6px_0_0] text-[10px]'>{hint}</p>

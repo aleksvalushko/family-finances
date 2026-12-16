@@ -1,10 +1,21 @@
-import { ACTIVITY, ANALYTICS, BUDGET, CURRENCY_CODE, DAY, MONTH, YEAR } from '@/constants';
+import {
+	ACTIVITY,
+	ANALYTICS,
+	BUDGET,
+	CSV,
+	CURRENCY_CODE,
+	DAY,
+	MONTH,
+	PDF,
+	YEAR,
+} from '@/constants';
 
 export type TRANSACTION_OPTION_TYPE = 'expense' | 'income';
 export type PERIOD_TAB = typeof ACTIVITY | typeof BUDGET | typeof ANALYTICS;
 export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
 export type CURRENCY = CURRENCY_CODE;
 export type PERIOD_MODE = typeof DAY | typeof MONTH | typeof YEAR;
+export type EXPORT_FORMAT = typeof CSV | typeof PDF;
 
 export type PROFILE_TYPE = {
 	id: string;

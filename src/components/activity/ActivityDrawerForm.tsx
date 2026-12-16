@@ -41,7 +41,7 @@ export function ActivityDrawerForm({ closeAction }: { closeAction: () => void })
 	}
 
 	return (
-		<div className='flex min-h-0 flex-col'>
+		<div className='flex min-h-0 flex-col px-2'>
 			<div className='min-h-0 flex-1 overflow-y-auto'>
 				<Tabs
 					value={draft.mode}
