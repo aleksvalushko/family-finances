@@ -10,7 +10,7 @@ import { pluralLabel } from '@/lib/plural';
 import { MEMBERS_AVATAR_COLORS } from '@/constants';
 import Link from 'next/link';
 import { CopyInviteButton } from '@/components/CopyInviteButton';
-import { ActionsList } from '@/components/more/ActionsList';
+import { ActionsList, ExportDataDrawer } from '@/components/more/ActionsList';
 import { MorePage } from '@/components/pages/MorePage';
 import { MoreFallback } from '@/app/(app)/more/MoreFallback';
 
@@ -40,6 +40,7 @@ async function MoreContent() {
 	const me = familyInfo?.members?.find((member) => member.id === user.id);
 
 	return (
+		<>
 		<MorePage
 			header={
 				<FamilyPagesHeader
@@ -133,6 +134,8 @@ async function MoreContent() {
 				</div>
 			}
 		/>
+			<ExportDataDrawer />
+		</>
 	);
 }
 

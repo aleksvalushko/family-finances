@@ -16,8 +16,7 @@ type ACTIONS_TYPE = {
 
 export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 	const router = useRouter();
-	const { open, close, openChoose } = usePeriodDrawer();
-
+	const { openChoose } = usePeriodDrawer();
 	const ACTIONS: ACTIONS_TYPE[] = [
 		{
 			icon: 'Settings',
@@ -35,12 +34,10 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 			action: signOutAction,
 		},
 	];
-
 	return (
 		<div className='more-card min-h-0 flex-1 justify-start'>
 			{ACTIONS.map((action) => {
 				const isLogoutButton = action.icon === 'LogOut';
-
 				return (
 					<Button
 						key={`${action.icon}_${action.name}`}
@@ -60,9 +57,16 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 					</Button>
 				);
 			})}
-			<AppDrawer open={open} onCloseAction={close} eyebrow='Отчет' title='Экспорт данных'>
-				<ExportDrawerForm key={String(open)} closeAction={close} />
-			</AppDrawer>
 		</div>
+	);
+}
+
+
+export function ExportDataDrawer() {
+	const { open, close } = usePeriodDrawer();
+	return (
+		<AppDrawer open={open} onCloseAction={close} eyebrow='Отчет' title='Экспорт данных'>
+			<ExportDrawerForm key={String(open)} closeAction={close} />
+		</AppDrawer>
 	);
 }
