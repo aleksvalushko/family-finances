@@ -161,7 +161,7 @@ export function Transaction({
 				))}
 			</div>
 
-			<SubmitButton disabled={+raw <= 0}>
+			<SubmitButton disabled={+raw <= 0} className='mt-3'>
 				<>
 					Сохранить {transactionType === 'expense' ? 'расход' : 'доход'}{' '}
 					<Check className='size-4' />
