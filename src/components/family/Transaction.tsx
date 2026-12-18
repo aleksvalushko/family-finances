@@ -13,6 +13,10 @@ import { useRouter } from 'next/navigation';
 import { useTransactionDrawer } from '@/context/TransactionDrawerContext';
 import { deleteCategory } from '@/app/(app)/actions';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/Calendar';
+import { ru } from 'date-fns/locale/ru';
 
 type PROPS = {
 	createTransaction: (value: TRANSACTION_OPTION_TYPE) => Promise<void>;
@@ -21,7 +25,9 @@ type PROPS = {
 	categoryId?: string | null;
 	setCategoryIdAction: (value: string) => void;
 	note?: string | null;
-	setNoteAction: (value: string) => void;
+	setNoteAction?: (value: string) => void;
+	createdAt: Date;
+	setCreatedAtAction?: (value: Date) => void;
 	initialRaw?: string;
 };
 
@@ -35,6 +41,8 @@ export function Transaction({
 	setCategoryIdAction,
 	note,
 	setNoteAction,
+	createdAt,
+	setCreatedAtAction,
 	initialRaw,
 }: PROPS) {
 	const categories = useCategories().filter((item) => item.type === transactionType);
@@ -46,6 +54,13 @@ export function Transaction({
 
 	const [raw, setRaw] = useState(initialRaw ?? '0');
 	const [heldCategory, setHeldCategory] = useState<CATEGORY_TYPE | null>(null);
+	const [open, setOpen] = useState(false);
+
+	function withDay(base: Date, day: Date) {
+		const next = new Date(base);
+		next.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+		return next;
+	}
 
 	function press(key: string) {
 		if (key === 'back') {
@@ -132,15 +147,47 @@ export function Transaction({
 			</AlertDialog.Root>
 			<AddNewCategoryButton />
 			<div className='mt-[14px]'>
+				<span className='text-label mb-[5px] block text-[11px] font-bold tracking-[.05em]'>
+					Дата транзакции
+				</span>
+				<Popover open={open} onOpenChange={setOpen}>
+					<PopoverTrigger
+						type='button'
+						className='bg-input input flex h-[51px] w-full items-center rounded-[14px] border px-2 text-left text-[13px]'>
+						{format(createdAt, 'd MMMM yyyy', { locale: ru })}
+					</PopoverTrigger>
+					<PopoverContent
+						align='start'
+						side='top'
+						sideOffset={8}
+						className='border-input-border bg-drawer-background w-auto p-2'>
+						<Calendar
+							mode='single'
+							locale={ru}
+							weekStartsOn={1}
+							selected={createdAt}
+							defaultMonth={createdAt}
+							showOutsideDays={false}
+							onSelect={(day) => {
+								if (!day) return;
+								setCreatedAtAction?.(withDay(createdAt, day));
+								setOpen(false);
+							}}
+							className='bg-transparent p-0'
+						/>
+					</PopoverContent>
+				</Popover>
+			</div>
+			<div className='mt-[14px]'>
 				<TextField
 					label='Заметка'
 					placeholder='Для чего это было?'
 					name='note'
 					value={note ?? ''}
-					onChange={(event) => setNoteAction(event.target.value)}
+					onChange={(event) => setNoteAction?.(event.target.value)}
 					icon={
 						note ? (
-							<button type='button' aria-label='Очистить' onClick={() => setNoteAction('')}>
+							<button type='button' aria-label='Очистить' onClick={() => setNoteAction?.('')}>
 								<X className='size-4' />
 							</button>
 						) : null

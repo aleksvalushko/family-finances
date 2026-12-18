@@ -48,6 +48,7 @@ export function TransactionRow({
 			type: transaction.type,
 			note: transaction.note,
 			categoryId: transaction.categoryId ?? null,
+			createdAt: new Date(transaction.created_at),
 		});
 	}
 

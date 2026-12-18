@@ -27,6 +27,7 @@ export function DrawerForm({
 	const [type, setType] = useState<TRANSACTION_OPTION_TYPE>(draft?.type ?? EXPENSE);
 	const initialRaw = draft ? draft.amount.toFixed(2).replace('.', ',') : '0';
 	const [error, setError] = useState('');
+	const [createdAt, setCreatedAt] = useState(() => draft?.createdAt ?? new Date());
 
 	async function createTransaction(type: TRANSACTION_OPTION_TYPE) {
 		if (amount <= 0) return;
@@ -60,6 +61,7 @@ export function DrawerForm({
 					type,
 					note: noteValue,
 					categoryId: categoryId || null,
+					createdAt,
 				})
 			: await createTransactionToDb({
 					id,
@@ -67,6 +69,7 @@ export function DrawerForm({
 					type,
 					note: noteValue,
 					categoryId: categoryId || null,
+					createdAt,
 				});
 
 		if (result?.error) {
@@ -106,6 +109,8 @@ export function DrawerForm({
 						setCategoryIdAction={setCategoryId}
 						note={note}
 						setNoteAction={setNote}
+						createdAt={createdAt}
+						setCreatedAtAction={setCreatedAt}
 					/>
 				</TabsContent>
 				<TabsContent value={INCOME}>
@@ -119,6 +124,8 @@ export function DrawerForm({
 						setCategoryIdAction={setCategoryId}
 						note={note}
 						setNoteAction={setNote}
+						createdAt={createdAt}
+						setCreatedAtAction={setCreatedAt}
 					/>
 				</TabsContent>
 			</Tabs>

@@ -40,6 +40,7 @@ export type TRANSACTION_DRAFT = {
 	type: TRANSACTION_OPTION_TYPE;
 	note: string | null;
 	categoryId: string | null;
+	createdAt: Date;
 };
 
 export type TRANSACTION_TYPE = {

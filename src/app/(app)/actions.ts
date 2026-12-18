@@ -352,6 +352,7 @@ export async function createTransaction(input: {
 	type: TRANSACTION_OPTION_TYPE;
 	note?: string | null;
 	categoryId?: string | null;
+	createdAt: Date;
 }) {
 	const supabase = await createClient();
 	const {
@@ -376,6 +377,7 @@ export async function createTransaction(input: {
 		type: input.type,
 		note: input?.note?.trim() === '' ? null : input?.note?.trim(),
 		category_id: input?.categoryId || null,
+		created_at: input.createdAt ?? new Date(),
 	});
 
 	if (error) return { error: error.message };
@@ -408,6 +410,7 @@ export async function updateTransaction(transaction: TRANSACTION_DRAFT) {
 			type: transaction.type,
 			note: transaction.note?.trim() || null,
 			category_id: transaction.categoryId || null,
+			created_at: transaction.createdAt ?? new Date(),
 		})
 		.eq('id', transaction.id)
 		.eq('family_id', profile.family_id)
