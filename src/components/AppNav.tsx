@@ -17,8 +17,8 @@ export function AppNav() {
 	if (pathname.startsWith('/categories')) return null;
 
 	return (
-		<nav className='tablet:inset-y-0 tablet:left-0 tablet:right-auto tablet:w-[92px] tablet:border-t-0 tablet:border-r fixed inset-x-0 bottom-0 z-20 border-white/10'>
-			<div className='bg-background tablet:flex tablet:h-full tablet:flex-col tablet:border-t-0 border-t border-white/10'>
+		<nav className='tablet:inset-y-0 tablet:left-0 tablet:right-auto tablet:w-[calc(92px+env(safe-area-inset-left,0px))] tablet:border-t-0 tablet:border-r fixed inset-x-0 bottom-0 z-20 border-white/10'>
+			<div className='bg-background tablet:flex tablet:h-full tablet:flex-col tablet:border-t-0 tablet:pl-[env(safe-area-inset-left,0px)] tablet:pb-[env(safe-area-inset-bottom,0px)] border-t border-white/10'>
 				<div className='brand-mark tablet:flex mx-auto mt-6 hidden h-10 w-10 rounded-[12px]'>
 					<span>F</span>
 				</div>

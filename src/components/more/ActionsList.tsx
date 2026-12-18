@@ -61,7 +61,6 @@ export function ActionsList({ signOutAction }: { signOutAction: () => void }) {
 	);
 }
 
-
 export function ExportDataDrawer() {
 	const { open, close } = usePeriodDrawer();
 	return (
