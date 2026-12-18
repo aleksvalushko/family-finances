@@ -47,7 +47,7 @@ export function HomeBalanceCard({
 	const balance = carryOver + income - expense;
 
 	return (
-		<div className='balance-card tablet:h-full tablet:flex-1 tablet:justify-center justify-between'>
+		<div className='balance-card tablet:flex-1 justify-between'>
 			<div className='flex flex-col'>
 				<span className='text-muted-fg mb-[5px] text-[13px]'>Месячный баланс</span>
 				<h2 className='text-[42px] font-semibold tracking-[-.055em]'>

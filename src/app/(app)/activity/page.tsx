@@ -49,7 +49,7 @@ async function ActivityContent({
 
 	const { data: rows } = await supabase
 		.from('transactions')
-		.select('id, amount, type, note, created_at, categories(name, icon), category_id')
+		.select('id, user_id, amount, type, note, created_at, categories(name, icon), category_id')
 		.eq('family_id', profile.family_id)
 		.gte('created_at', start.toISOString())
 		.lt('created_at', end.toISOString())

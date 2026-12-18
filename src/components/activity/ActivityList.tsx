@@ -1,11 +1,15 @@
 'use client';
 
-import { GROUPED_TRANSACTIONS } from '@/types';
+import { GROUPED_TRANSACTIONS, WHOSE_TRANSACTIONS } from '@/types';
 import { formatMoney, formatMoneyNumber } from '@/lib/money';
 import { TransactionRow } from '@/components/family/TransactionRow';
 import { periodLabel } from '@/lib/period';
 import { usePreferences } from '@/context/PreferencesContext';
-import { DEFAULT_CURRENCY } from '@/constants';
+import { ALL, DEFAULT_CURRENCY, ME } from '@/constants';
+import { useCurrentMember, useFamilyMembers } from '@/context/FamilyMembersContext';
+import { useMemo, useState } from 'react';
+import { groupTransaction } from '@/lib/group-transactions';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 
 type PROPS = {
 	transactions: GROUPED_TRANSACTIONS;
@@ -14,12 +18,38 @@ type PROPS = {
 export function ActivityList({ transactions }: PROPS) {
 	const preferences = usePreferences();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
+	const members = useFamilyMembers();
+	const currentMember = useCurrentMember();
+	const [who, setWho] = useState<WHOSE_TRANSACTIONS>(ALL);
+	const showFilter = members.length > 1;
+
+	const visible = useMemo(() => {
+		if (who !== ME || !currentMember) return transactions;
+
+		const items = transactions
+			.flatMap((group) => group.items)
+			.filter((item) => item.userId === currentMember.id);
+
+		return groupTransaction(items);
+	}, [transactions, who, currentMember]);
 
 	return (
-		<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
-			{transactions.length ? (
-				<>
-					{transactions.map((transaction) => (
+		<div className='flex flex-col gap-4'>
+			{showFilter ? (
+				<Tabs
+					value={who}
+					onValueChange={(value) => setWho(value as WHOSE_TRANSACTIONS)}
+					className='w-full'>
+					<TabsList className='bg-tabs h-[50px] w-full'>
+						<TabsTrigger value={ALL}>Все</TabsTrigger>
+						<TabsTrigger value={ME}>Мои</TabsTrigger>
+					</TabsList>
+				</Tabs>
+			) : null}
+
+			<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
+				{visible.length ? (
+					visible.map((transaction) => (
 						<li key={transaction.key}>
 							<div className='text-muted-fg flex flex-row justify-between text-[13px]'>
 								<span>{periodLabel({ date: transaction.key, mode: 'day' })?.title}</span>
@@ -41,11 +71,15 @@ export function ActivityList({ transactions }: PROPS) {
 								))}
 							</ul>
 						</li>
-					))}
-				</>
-			) : (
-				<span>Нет операций</span>
-			)}
-		</ul>
+					))
+				) : (
+					<span>
+						{who === ME && transactions.length
+							? 'В этом периоде у вас нет операций'
+							: 'Нет операций'}
+					</span>
+				)}
+			</ul>
+		</div>
 	);
 }

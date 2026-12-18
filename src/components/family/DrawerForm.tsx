@@ -10,6 +10,7 @@ import {
 import { useCategories } from '@/context/CategoriesContext';
 import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
 import { TRANSACTION_TYPE } from '@/types';
+import { useCurrentMember } from '@/context/FamilyMembersContext';
 
 export function DrawerForm({
 	draft,
@@ -20,6 +21,7 @@ export function DrawerForm({
 }) {
 	const categories = useCategories();
 	const { addOptimistic, removeOptimistic } = useOptimisticTransactions();
+	const currentMember = useCurrentMember();
 
 	const [amount, setAmount] = useState(draft?.amount ?? 0);
 	const [note, setNote] = useState(draft?.note ?? '');
@@ -36,8 +38,12 @@ export function DrawerForm({
 		const category = categories.find((item) => item.id === categoryId) ?? null;
 		const noteValue = note.trim() === '' ? null : note.trim();
 
+		const userId = draft?.userId ?? currentMember?.id;
+		if (!userId) return;
+
 		const optimisticRow: TRANSACTION_TYPE = {
 			id,
+			userId,
 			amount,
 			type,
 			note: noteValue,
@@ -57,6 +63,7 @@ export function DrawerForm({
 		const result = draft
 			? await updateTransactionInDB({
 					id,
+					userId,
 					amount,
 					type,
 					note: noteValue,

@@ -1,7 +1,7 @@
 import { ReactNode, Suspense } from 'react';
 import { AppNav } from '@/components/AppNav';
 import { AddButton } from '@/components/AddButton';
-import { getCategories } from '@/app/(app)/actions';
+import { getCategories, getFamilyMembers } from '@/app/(app)/actions';
 import { connection } from 'next/server';
 import { CategoriesProvider } from '@/context/CategoriesContext';
 import { TransactionDrawerProvider } from '@/context/TransactionDrawerContext';
@@ -16,6 +16,7 @@ import { LimitsDrawerProvider } from '@/context/LimitsDrawerContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY, MONTH } from '@/constants';
 import { redirect } from 'next/navigation';
+import { FamilyMembersProvider } from '@/context/FamilyMembersContext';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
@@ -31,13 +32,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
 								<Suspense fallback={null}>
 									<PreferencesSlot>
-										<CategoriesSlot>
-											<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
-												{children}
-											</div>
+										<MembersSlot>
+											<CategoriesSlot>
+												<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
+													{children}
+												</div>
 
-											<AppNav />
-										</CategoriesSlot>
+												<AppNav />
+											</CategoriesSlot>
+										</MembersSlot>
 									</PreferencesSlot>
 								</Suspense>
 							</AppShell>
@@ -71,7 +74,9 @@ async function RealtimeSlot() {
 }
 
 async function CategoriesSlot({ children }: { children: ReactNode }) {
+	// connection() нужен, чтобы layout не закешировал чужой или пустой список.
 	await connection();
+
 	const categories = await getCategories();
 
 	return (
@@ -84,6 +89,7 @@ async function CategoriesSlot({ children }: { children: ReactNode }) {
 }
 
 async function PreferencesSlot({ children }: { children: ReactNode }) {
+	// connection() нужен, чтобы layout не закешировал чужой или пустой список.
 	await connection();
 
 	const supabase = await createClient();
@@ -114,4 +120,13 @@ async function PreferencesSlot({ children }: { children: ReactNode }) {
 			{children}
 		</PreferencesProvider>
 	);
+}
+
+async function MembersSlot({ children }: { children: ReactNode }) {
+	// connection() нужен, чтобы layout не закешировал чужой или пустой список.
+	await connection();
+
+	const members = await getFamilyMembers();
+
+	return <FamilyMembersProvider members={members}>{children}</FamilyMembersProvider>;
 }

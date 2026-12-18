@@ -1,10 +1,12 @@
 import {
 	ACTIVITY,
+	ALL,
 	ANALYTICS,
 	BUDGET,
 	CSV,
 	CURRENCY_CODE,
 	DAY,
+	ME,
 	MONTH,
 	PDF,
 	YEAR,
@@ -16,6 +18,7 @@ export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
 export type CURRENCY = CURRENCY_CODE;
 export type PERIOD_MODE = typeof DAY | typeof MONTH | typeof YEAR;
 export type EXPORT_FORMAT = typeof CSV | typeof PDF;
+export type WHOSE_TRANSACTIONS = typeof ALL | typeof ME;
 
 export type PROFILE_TYPE = {
 	id: string;
@@ -27,6 +30,13 @@ export type PROFILE_TYPE = {
 	familyName?: string;
 };
 
+export type FAMILY_MEMBER_TYPE = {
+	id: string;
+	displayName: string;
+	isMe: boolean;
+	color: { bg: string; fg: string };
+};
+
 export type CATEGORY_TYPE = {
 	id: string;
 	name: string;
@@ -36,6 +46,7 @@ export type CATEGORY_TYPE = {
 
 export type TRANSACTION_DRAFT = {
 	id: string;
+	userId: string;
 	amount: number;
 	type: TRANSACTION_OPTION_TYPE;
 	note: string | null;
@@ -45,6 +56,7 @@ export type TRANSACTION_DRAFT = {
 
 export type TRANSACTION_TYPE = {
 	id: string;
+	userId: string;
 	amount: number;
 	type: TRANSACTION_OPTION_TYPE;
 	note: string | null;
@@ -53,8 +65,9 @@ export type TRANSACTION_TYPE = {
 	categoryId: string | null;
 };
 
-export type TRANSACTION_FROM_DB = Omit<TRANSACTION_TYPE, 'categoryId' | 'categories'> & {
+export type TRANSACTION_FROM_DB = Omit<TRANSACTION_TYPE, 'categoryId' | 'categories' | 'userId'> & {
 	category_id: string | null;
+	user_id: string;
 	categories: { icon: string; name: string }[] | null;
 };
 
@@ -66,6 +79,14 @@ export type GROUPED_TRANSACTION_ITEM = {
 };
 
 export type GROUPED_TRANSACTIONS = GROUPED_TRANSACTION_ITEM[];
+
+export type MONTH_TRANSACTION_TYPE = {
+	id: string;
+	userId: string;
+	amount: number;
+	type: TRANSACTION_OPTION_TYPE;
+	createdAt: string;
+};
 
 export type BUDGET_LIMIT_TYPE = {
 	id: string;
