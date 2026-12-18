@@ -42,7 +42,7 @@ export function CategoryPicker({
 								variant='ghost'
 								size='auto'
 								onClick={() => onSelectAction(item)}
-								className={`relative flex h-[74px] w-full flex-col items-center justify-start gap-1 p-0.5 ${
+								className={`relative flex w-full flex-col items-center justify-start gap-1 p-0.5 ${
 									active ? 'text-button' : 'text-muted-fg'
 								}`}>
 								<span

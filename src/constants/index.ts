@@ -73,3 +73,6 @@ export const DEFAULT_CATEGORIES = [
 	{ name: 'Кафе', icon: 'Coffee', type: EXPENSE },
 	{ name: 'Зарплата', icon: 'CircleDollarSign', type: INCOME },
 ] as const;
+
+export const NOTE_SUGGESTIONS_LIMIT = 5;
+export const NOTE_HISTORY_LIMIT = 200;

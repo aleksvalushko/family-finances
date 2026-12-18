@@ -22,6 +22,7 @@ export function AddButton() {
 			onCloseAction={close}
 			eyebrow={draft?.id ? 'Редактирование операции' : 'Новая операция'}
 			title={draft?.id ? 'Редактировать транзакцию' : 'Добавить транзакцию'}
+			contentScroll={false}
 			trigger={
 				<Drawer.Trigger
 					render={

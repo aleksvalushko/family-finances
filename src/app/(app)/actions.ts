@@ -14,9 +14,76 @@ import {
 import { CategoryIconName } from '@/lib/category-icons';
 import { mapTransactions } from '@/lib/transactions';
 import { currentMonth, getRange, PERIOD } from '@/lib/period';
-import { COLORS, CURRENCIES, CURRENCY_CODE, DAY, DEFAULT_CURRENCY, MONTH, YEAR } from '@/constants';
+import {
+	COLORS,
+	CURRENCIES,
+	CURRENCY_CODE,
+	DAY,
+	DEFAULT_CURRENCY,
+	MONTH,
+	NOTE_HISTORY_LIMIT,
+	NOTE_SUGGESTIONS_LIMIT,
+	YEAR,
+} from '@/constants';
 import { redirect } from 'next/navigation';
 import { buildPdf } from '@/lib/export-pdf';
+
+function normalizeNote(note: string) {
+	return note.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
+}
+
+export async function getNoteSuggestions(categoryId: string) {
+	if (!categoryId) return [];
+
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return [];
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return [];
+
+	const { data: rows } = await supabase
+		.from('transactions')
+		.select('note, created_at')
+		.eq('family_id', profile.family_id)
+		.eq('category_id', categoryId)
+		.not('note', 'is', null)
+		.order('created_at', { ascending: false })
+		.limit(NOTE_HISTORY_LIMIT);
+
+	const counts = new Map<string, { label: string; count: number; lastAt: string }>();
+
+	for (const row of rows ?? []) {
+		const raw = row.note?.trim() ?? '';
+		if (!raw) continue;
+
+		const key = normalizeNote(raw);
+		const current = counts.get(key);
+
+		if (current) current.count += 1;
+		else {
+			counts.set(key, {
+				label: raw.replace(/\s+/g, ' '),
+				count: 1,
+				lastAt: row.created_at,
+			});
+		}
+	}
+
+	return [...counts.values()]
+		.sort((a, b) => b.count - a.count || b.lastAt.localeCompare(a.lastAt))
+		.slice(0, NOTE_SUGGESTIONS_LIMIT)
+		.map((item) => item.label);
+}
 
 async function spentByCategory(start: Date, end: Date) {
 	const empty = new Map<string, number>();
@@ -45,6 +112,7 @@ async function spentByCategory(start: Date, end: Date) {
 		.lt('created_at', end.toISOString());
 
 	const spentByCategory = new Map<string, number>();
+
 	for (const row of rows ?? []) {
 		if (!row.category_id) continue;
 		const prev = spentByCategory.get(row.category_id) ?? 0;

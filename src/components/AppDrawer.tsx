@@ -12,14 +12,17 @@ type Props = {
 	title: string;
 	children: ReactNode;
 	trigger?: ReactNode;
+	contentScroll?: boolean;
 };
 
 import { useSyncExternalStore } from 'react';
+
 function subscribe(query: string, onStoreChange: () => void) {
 	const mql = window.matchMedia(query);
 	mql.addEventListener('change', onStoreChange);
 	return () => mql.removeEventListener('change', onStoreChange);
 }
+
 export function useMediaQuery(query: string, defaultMatches = false) {
 	return useSyncExternalStore(
 		(onStoreChange) => subscribe(query, onStoreChange),
@@ -28,7 +31,15 @@ export function useMediaQuery(query: string, defaultMatches = false) {
 	);
 }
 
-export function AppDrawer({ open, onCloseAction, eyebrow, title, children, trigger }: Props) {
+export function AppDrawer({
+	open,
+	onCloseAction,
+	eyebrow,
+	title,
+	children,
+	trigger,
+	contentScroll = true,
+}: Props) {
 	const isDesktop = useMediaQuery('(min-width: 68.75rem)', false);
 
 	return (
@@ -60,7 +71,10 @@ export function AppDrawer({ open, onCloseAction, eyebrow, title, children, trigg
 								</Drawer.Close>
 							</div>
 						</Drawer.Title>
-						<Drawer.Content className='-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+						<Drawer.Content
+							className={`-mx-3 min-h-0 flex-1 overscroll-contain ${
+								contentScroll ? 'overflow-y-auto' : 'flex flex-col overflow-hidden'
+							}`}>
 							{children}
 						</Drawer.Content>
 					</Drawer.Popup>

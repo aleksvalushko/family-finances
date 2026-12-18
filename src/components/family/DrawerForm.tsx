@@ -81,7 +81,7 @@ export function DrawerForm({
 	}
 
 	return (
-		<div className='flex flex-col gap-2 px-3'>
+		<div className='flex h-full min-h-0 flex-col gap-2 px-3'>
 			{error && <p className='text-danger px-2 text-sm'>{error}</p>}
 			<Tabs
 				value={type}
@@ -93,12 +93,13 @@ export function DrawerForm({
 					if (selected && selected.type !== next) {
 						setCategoryId('');
 					}
-				}}>
-				<TabsList className='bg-tabs mt-[15px] h-[50px] w-full'>
+				}}
+				className='flex min-h-0 flex-1 flex-col'>
+				<TabsList className='bg-tabs mt-[15px] h-[50px] w-full shrink-0'>
 					<TabsTrigger value={EXPENSE}>Расход</TabsTrigger>
 					<TabsTrigger value={INCOME}>Доход</TabsTrigger>
 				</TabsList>
-				<TabsContent value={EXPENSE}>
+				<TabsContent value={EXPENSE} className='flex min-h-0 flex-1 flex-col'>
 					<Transaction
 						key={draft?.id ?? 'new'}
 						initialRaw={initialRaw}
@@ -113,7 +114,7 @@ export function DrawerForm({
 						setCreatedAtAction={setCreatedAt}
 					/>
 				</TabsContent>
-				<TabsContent value={INCOME}>
+				<TabsContent value={INCOME} className='flex min-h-0 flex-1 flex-col'>
 					<Transaction
 						key={draft?.id ?? 'new'}
 						initialRaw={initialRaw}
