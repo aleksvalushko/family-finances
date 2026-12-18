@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { SplitPage } from '@/components/pages/SplitPage';
 import { SectionHeading } from '@/components/SectionHeading';
 import { HomeFallback } from '@/app/(app)/HomeFallback';
+import { MONTH_TRANSACTION_TYPE, TRANSACTION_OPTION_TYPE } from '@/types';
+import { HomePeopleSpend } from '@/components/family/HomePeopleSpend';
 
 const TRANSACTIONS_LIMIT = 5;
 
@@ -34,13 +36,14 @@ async function HomeContent() {
 	let income = 0;
 	let expense = 0;
 	let carryOver = 0;
+	let monthTransactions: MONTH_TRANSACTION_TYPE[] = [];
 
 	const { start, end } = currentMonth();
 
 	if (profile?.family_id) {
 		const { data: rows } = await supabase
 			.from('transactions')
-			.select('amount, type')
+			.select('id, user_id, amount, type, created_at')
 			.eq('family_id', profile.family_id)
 			.gte('created_at', start.toISOString())
 			.lt('created_at', end.toISOString());
@@ -50,6 +53,14 @@ async function HomeContent() {
 			if (row.type === 'income') income += amount;
 			else expense += amount;
 		}
+
+		monthTransactions = (rows ?? []).map((row) => ({
+			id: row.id,
+			userId: row.user_id,
+			amount: Number(row.amount),
+			type: row.type as TRANSACTION_OPTION_TYPE,
+			createdAt: row.created_at,
+		}));
 
 		const { data: prior } = await supabase
 			.from('transactions')
@@ -87,12 +98,15 @@ async function HomeContent() {
 				/>
 			}
 			left={
-				<HomeBalanceCard
-					carryOver={carryOver}
-					income={income}
-					expense={expense}
-					serverTransactions={latestTransactions}
-				/>
+				<div className='flex h-full min-h-0 flex-col gap-4'>
+					<HomeBalanceCard
+						carryOver={carryOver}
+						income={income}
+						expense={expense}
+						serverTransactions={latestTransactions}
+					/>
+					<HomePeopleSpend monthTransactions={monthTransactions} />
+				</div>
 			}
 			right={
 				<div className='flex h-full min-h-0 flex-col gap-4'>

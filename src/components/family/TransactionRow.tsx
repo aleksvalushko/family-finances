@@ -15,6 +15,9 @@ import {
 } from 'react-swipeable-list';
 import 'react-swipeable-list/dist/styles.css';
 import { usePending } from '@/context/PendingContext';
+import { useFamilyMember, useFamilyMembers } from '@/context/FamilyMembersContext';
+import { getShortName } from '@/lib/shortName';
+import { MEMBERS_AVATAR_COLORS } from '@/constants';
 
 export function TransactionRow({
 	transaction,
@@ -27,6 +30,13 @@ export function TransactionRow({
 	const run = usePending();
 	const [actionsKey, setActionsKey] = useState(0);
 	const startX = useRef(0);
+	const members = useFamilyMembers();
+	const author = useFamilyMember(transaction.userId);
+
+	const showAuthor = members.length > 1;
+	const authorName = author?.displayName ?? '';
+	const authorShort = authorName ? getShortName(authorName) : '?';
+	const authorColor = author?.color ?? MEMBERS_AVATAR_COLORS[0];
 
 	function getAmount(value: string, type: TRANSACTION_OPTION_TYPE): string {
 		return type === 'expense' ? `- ${value}` : `+ ${value}`;
@@ -44,6 +54,7 @@ export function TransactionRow({
 	function updateTransaction() {
 		openEdit({
 			id: transaction.id,
+			userId: transaction.userId,
 			amount: Number(transaction.amount),
 			type: transaction.type,
 			note: transaction.note,
@@ -99,8 +110,21 @@ export function TransactionRow({
 					className='border-input-border flex h-[70px] w-full items-center justify-between border-b bg-transparent px-[10px] py-[14px]'>
 					<div className='flex flex-row items-center gap-[2px]'>
 						<div
-							className={`grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === 'income' ? 'text-button bg-button/10' : 'bg-surface-2 text-muted-fg'}`}>
+							className={`relative grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === 'income' ? 'text-button bg-button/10' : 'bg-surface-2 text-muted-fg'}`}>
 							<CategoryIcon name={transaction.categories?.icon} className='size-4' />
+							{showAuthor ? (
+								<span
+									title={authorName || 'Участник'}
+									aria-label={authorName || 'Участник'}
+									className='absolute -right-1 -bottom-1 grid h-[16px] w-[16px] place-items-center rounded-full border text-[8px] font-bold'
+									style={{
+										backgroundColor: authorColor.bg,
+										color: authorColor.fg,
+										borderColor: authorColor.fg,
+									}}>
+									{authorShort}
+								</span>
+							) : null}
 						</div>
 						<div className='ml-[12px] flex flex-col'>
 							<span className='text-[13px] font-semibold'>{transaction.categories?.name}</span>

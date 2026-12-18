@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
 	BREAKDOWN_ITEM,
 	EXPORT_FORMAT,
+	FAMILY_MEMBER_TYPE,
 	PERIOD_MODE,
 	PROFILE_TYPE,
 	TRANSACTION_DRAFT,
@@ -20,6 +21,7 @@ import {
 	CURRENCY_CODE,
 	DAY,
 	DEFAULT_CURRENCY,
+	MEMBERS_AVATAR_COLORS,
 	MONTH,
 	NOTE_HISTORY_LIMIT,
 	NOTE_SUGGESTIONS_LIMIT,
@@ -208,6 +210,38 @@ export async function updateProfile(profileInfo: PROFILE_TYPE) {
 	redirect('/more');
 }
 
+export async function getFamilyMembers(): Promise<FAMILY_MEMBER_TYPE[]> {
+	const supabase = await createClient();
+
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return [];
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return [];
+
+	const { data: members } = await supabase
+		.from('profiles')
+		.select('id, display_name')
+		.eq('family_id', profile.family_id)
+		.order('created_at', { ascending: true })
+		.order('id', { ascending: true });
+
+	return (members ?? []).map((member, index) => ({
+		id: member.id,
+		displayName: member.display_name ?? '',
+		isMe: member.id === user.id,
+		color: MEMBERS_AVATAR_COLORS[index % MEMBERS_AVATAR_COLORS.length],
+	}));
+}
+
 export async function getCategories() {
 	const supabase = await createClient();
 	const {
@@ -373,7 +407,7 @@ export async function getTransactions(limit?: number) {
 
 	const query = supabase
 		.from('transactions')
-		.select('id, amount, type, note, created_at, categories(name, icon), category_id')
+		.select('id, user_id, amount, type, note, created_at, categories(name, icon), category_id')
 		.eq('family_id', profile.family_id)
 		.gte('created_at', start.toISOString())
 		.lt('created_at', end.toISOString())
@@ -860,7 +894,7 @@ export async function exportTransactionsCsv(period: PERIOD, format: EXPORT_FORMA
 	for (let from = 0; ; from += pageSize) {
 		const { data, error } = await supabase
 			.from('transactions')
-			.select('id, amount, type, note, created_at, categories(name, icon), category_id')
+			.select('id, user_id, amount, type, note, created_at, categories(name, icon), category_id')
 			.eq('family_id', profile.family_id)
 			.gte('created_at', start.toISOString())
 			.lt('created_at', end.toISOString())

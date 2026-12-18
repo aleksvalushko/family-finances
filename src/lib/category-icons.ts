@@ -31,6 +31,7 @@ import {
 	CreditCardPlus,
 	ChessQueen,
 	ArrowDownToLine,
+	Dumbbell,
 } from 'lucide-react';
 import { createElement } from 'react';
 
@@ -66,6 +67,7 @@ export const categoryIcons = {
 	CreditCardPlus,
 	ChessQueen,
 	ArrowDownToLine,
+	Dumbbell,
 } satisfies Record<string, LucideIcon>;
 
 export type CategoryIconName = keyof typeof categoryIcons;
