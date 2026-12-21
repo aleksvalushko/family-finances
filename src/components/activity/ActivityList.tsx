@@ -39,7 +39,7 @@ export function ActivityList({ transactions }: PROPS) {
 				<Tabs
 					value={who}
 					onValueChange={(value) => setWho(value as WHOSE_TRANSACTIONS)}
-					className='w-full'>
+					className='tablet:max-w-[540px] w-full'>
 					<TabsList className='bg-tabs h-[50px] w-full'>
 						<TabsTrigger value={ALL}>Все</TabsTrigger>
 						<TabsTrigger value={ME}>Мои</TabsTrigger>
