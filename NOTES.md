@@ -2,7 +2,7 @@
 
 Дневник. Что делать по плану — в `DEVELOPMENT.md`.
 
-## Лог
+## Логи
 
 - 22-10-2026 — каркас Next, supabase-пакеты, пуш
 - 22-10-2026 — `src/lib/supabase/*`, `src/proxy.ts`, `.env.local`
