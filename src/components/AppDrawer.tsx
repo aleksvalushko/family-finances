@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { CircleX } from 'lucide-react';
 import { Drawer } from '@base-ui/react/drawer';
 import Button from '@/components/ui/Button';
 
@@ -67,7 +67,7 @@ export function AppDrawer({
 											className='border-input-border bg-surface-2 text-muted-fg h-11 w-11 rounded-full border p-0 shadow-none'
 										/>
 									}>
-									<X />
+									<CircleX />
 								</Drawer.Close>
 							</div>
 						</Drawer.Title>

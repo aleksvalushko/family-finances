@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronRight, UsersRound, X } from 'lucide-react';
+import { Check, ChevronRight, CircleX, UsersRound } from 'lucide-react';
 import TextField from '@/components/ui/TextField';
 import { ScreenHeading } from '@/components/ScreenHeading';
 import { signUpFields } from '@/lib/auth-schema';
@@ -77,7 +77,7 @@ export function NameStep({
 						icon={
 							name ? (
 								<button type='button' aria-label='Очистить' onClick={() => setNameAction('')}>
-									<X className='size-4' />
+									<CircleX className='size-5' />
 								</button>
 							) : null
 						}

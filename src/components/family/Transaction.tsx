@@ -1,5 +1,5 @@
 import Button from '@/components/ui/Button';
-import { Check, Delete, X } from 'lucide-react';
+import { Check, CircleX, Delete } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import TextField from '@/components/ui/TextField';
 import { CATEGORY_TYPE, TRANSACTION_OPTION_TYPE } from '@/types';
@@ -203,7 +203,7 @@ export function Transaction({
 						icon={
 							note ? (
 								<button type='button' aria-label='Очистить' onClick={() => setNoteAction?.('')}>
-									<X className='size-4' />
+									<CircleX className='size-5' />
 								</button>
 							) : null
 						}

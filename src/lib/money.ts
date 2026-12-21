@@ -12,5 +12,3 @@ export function formatMoneyNumber(amount: number): string {
 export function formatMoney(amount: number, currency: CURRENCY_CODE = DEFAULT_CURRENCY): string {
 	return `${formatMoneyNumber(amount)} ${currency}`;
 }
-
-export const CURRENCY = DEFAULT_CURRENCY;

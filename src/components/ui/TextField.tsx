@@ -6,6 +6,7 @@ type TextFieldProps = ComponentProps<'input'> & {
 	error?: string;
 	hint?: string;
 	icon?: ReactNode;
+	leftIcon?: ReactNode;
 	suffix?: ReactNode;
 	charactersCounter?: number[];
 };
@@ -16,6 +17,7 @@ const TextField = ({
 	hint,
 	id,
 	icon,
+	leftIcon,
 	suffix,
 	charactersCounter,
 	className,
@@ -39,11 +41,16 @@ const TextField = ({
 					id={inputId}
 					aria-invalid={error ? true : undefined}
 					aria-describedby={message ? messageId : undefined}
-					className={`${icon ? 'pr-10' : ''} ${className ?? ''}`}
+					className={`${icon ? 'pr-10' : ''} ${leftIcon ? 'pl-9' : ''} ${className ?? ''}`}
 					{...props}
 				/>
 				{charactersCounter?.length ? (
 					<div className='text-muted-fg absolute top-5 right-3 text-[8px]'>{`${entered}/${all}`}</div>
+				) : null}
+				{leftIcon ? (
+					<div className='absolute top-1/2 left-3 flex -translate-y-1/2 items-center'>
+						{leftIcon}
+					</div>
 				) : null}
 				{icon ? (
 					<div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center'>{icon}</div>

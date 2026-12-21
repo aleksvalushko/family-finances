@@ -10,6 +10,8 @@ import { useCurrentMember, useFamilyMembers } from '@/context/FamilyMembersConte
 import { useMemo, useState } from 'react';
 import { groupTransaction } from '@/lib/group-transactions';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import { CircleX, Search } from 'lucide-react';
+import TextField from '@/components/ui/TextField';
 
 type PROPS = {
 	transactions: GROUPED_TRANSACTIONS;
@@ -21,20 +23,58 @@ export function ActivityList({ transactions }: PROPS) {
 	const members = useFamilyMembers();
 	const currentMember = useCurrentMember();
 	const [who, setWho] = useState<WHOSE_TRANSACTIONS>(ALL);
+	const [filter, setFilter] = useState<string>('');
+	const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
 	const showFilter = members.length > 1;
 
 	const visible = useMemo(() => {
-		if (who !== ME || !currentMember) return transactions;
+		if (who !== ME || !currentMember) {
+			const items = transactions
+				.flatMap((group) => group.items)
+				.filter(
+					(item) =>
+						item.note?.toLowerCase().includes(filter.toLowerCase()) ||
+						item.categories?.name?.toLowerCase().includes(filter.toLowerCase()) ||
+						formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
+				);
+			return groupTransaction(items);
+		}
 
 		const items = transactions
 			.flatMap((group) => group.items)
-			.filter((item) => item.userId === currentMember.id);
+			.filter((item) => item.userId === currentMember?.id)
+			.filter(
+				(item) =>
+					item.note?.toLowerCase().includes(filter.toLowerCase()) ||
+					item.categories?.name?.toLowerCase().includes(filter.toLowerCase()) ||
+					formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
+			);
 
 		return groupTransaction(items);
-	}, [transactions, who, currentMember]);
+	}, [transactions, who, currentMember, filter]);
 
 	return (
 		<div className='flex flex-col gap-4'>
+			<TextField
+				placeholder='Поиск по категориям, заметкам и суммам'
+				name='filter'
+				value={filter ?? ''}
+				onFocus={() => setIsSearchFocused(true)}
+				onBlur={() => setIsSearchFocused(false)}
+				onChange={(event) => setFilter?.(event.target.value)}
+				leftIcon={
+					<Search
+						className={`${isSearchFocused ? 'text-button' : 'text-muted-foreground'} size-4`}
+					/>
+				}
+				icon={
+					filter ? (
+						<button type='button' aria-label='Очистить' onClick={() => setFilter('')}>
+							<CircleX className='size-5' />
+						</button>
+					) : null
+				}
+			/>
 			{showFilter ? (
 				<Tabs
 					value={who}
