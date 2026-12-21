@@ -33,8 +33,8 @@ export function ActivityList({ transactions }: PROPS) {
 				.flatMap((group) => group.items)
 				.filter(
 					(item) =>
-						item.note?.toLowerCase().includes(filter.toLowerCase()) ||
-						item.categories?.name?.toLowerCase().includes(filter.toLowerCase()) ||
+						item.note?.trim().toLowerCase().includes(filter.toLowerCase()) ||
+						item.categories?.name?.trim().toLowerCase().includes(filter.toLowerCase()) ||
 						formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
 				);
 			return groupTransaction(items);
@@ -45,8 +45,8 @@ export function ActivityList({ transactions }: PROPS) {
 			.filter((item) => item.userId === currentMember?.id)
 			.filter(
 				(item) =>
-					item.note?.toLowerCase().includes(filter.toLowerCase()) ||
-					item.categories?.name?.toLowerCase().includes(filter.toLowerCase()) ||
+					item.note?.trim().toLowerCase().includes(filter.toLowerCase()) ||
+					item.categories?.name?.trim().toLowerCase().includes(filter.toLowerCase()) ||
 					formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
 			);
 
