@@ -120,7 +120,7 @@ async function ProfileContent() {
 				</div>
 
 				<div className='tablet:justify-end flex justify-center'>
-					<div className='tablet:w-[50%] mt-[23px]'>
+					<div className='tablet:w-[50%] mt-[23px] w-full'>
 						<SubmitButton className='mt-[23px]'>
 							<>
 								Сохранить изменения <Check className='size-4' />

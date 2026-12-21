@@ -59,6 +59,7 @@ export function ActivityList({ transactions }: PROPS) {
 				placeholder='Поиск по категориям, заметкам и суммам'
 				name='filter'
 				value={filter ?? ''}
+				className='tablet:max-w-[540px] w-full'
 				onFocus={() => setIsSearchFocused(true)}
 				onBlur={() => setIsSearchFocused(false)}
 				onChange={(event) => setFilter?.(event.target.value)}
