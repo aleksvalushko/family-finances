@@ -56,6 +56,16 @@ export function FamilyRealtime({ familyId }: { familyId: string }) {
 					},
 					() => router.refresh()
 				)
+				.on(
+					'postgres_changes',
+					{
+						event: '*',
+						schema: 'public',
+						table: 'pillow',
+						filter: `family_id=eq.${familyId}`,
+					},
+					() => router.refresh()
+				)
 				.subscribe();
 		})();
 

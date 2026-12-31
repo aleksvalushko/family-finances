@@ -8,7 +8,7 @@ const buttonVariants = cva(
 		variants: {
 			variant: {
 				default:
-					'justify-center rounded-[15px] bg-button text-[13px] font-extrabold text-black shadow-button-sm disabled:bg-surface-2 disabled:text-muted-fg disabled:shadow-none',
+					'justify-center rounded-[15px] bg-button text-[13px] font-extrabold text-black shadow-button-sm disabled:bg-surface-2 disabled:text-muted-fg disabled:shadow-none hover:bg-button/80',
 				ghost:
 					// остальное прозрачное: ячейки сетки, стрелки, «удалить», «добавить лимит», keypad
 					'justify-center rounded-[15px] bg-transparent text-[13px] font-extrabold text-foreground shadow-none hover:bg-surface-2',

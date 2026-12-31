@@ -6,13 +6,17 @@ import {
 	CSV,
 	CURRENCY_CODE,
 	DAY,
+	DEPOSIT,
+	EXPENSE,
+	INCOME,
 	ME,
 	MONTH,
 	PDF,
+	WITHDRAW,
 	YEAR,
 } from '@/constants';
 
-export type TRANSACTION_OPTION_TYPE = 'expense' | 'income';
+export type TRANSACTION_OPTION_TYPE = typeof EXPENSE | typeof INCOME;
 export type PERIOD_TAB = typeof ACTIVITY | typeof BUDGET | typeof ANALYTICS;
 export type LIMIT_TONE = 'danger' | 'warn' | 'ok';
 export type CURRENCY = CURRENCY_CODE;
@@ -121,4 +125,40 @@ export type BREAKDOWN_ITEM = {
 export type PREFERENCES = {
 	currency: CURRENCY_CODE;
 	defaultPeriod: PERIOD_MODE;
+};
+
+export type PILLOW_KIND = typeof DEPOSIT | typeof WITHDRAW;
+
+export type PILLOW = {
+	id: string;
+	userId: string;
+	amount: number;
+	kind: PILLOW_KIND;
+	note: string | null;
+	createdAt: string;
+};
+
+export type PILLOW_DRAFT = {
+	id: string;
+	userId: string;
+	amount: number;
+	kind: PILLOW_KIND;
+	note: string | null;
+	createdAt: Date;
+};
+
+export type PILLOW_FROM_DB = {
+	id: string;
+	user_id: string;
+	amount: number;
+	kind: PILLOW_KIND;
+	note: string | null;
+	created_at: string;
+};
+
+export type GROUPED_PILLOW_ITEM = {
+	key: string;
+	title: string;
+	total: number;
+	items: PILLOW[];
 };

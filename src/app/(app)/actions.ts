@@ -7,6 +7,7 @@ import {
 	EXPORT_FORMAT,
 	FAMILY_MEMBER_TYPE,
 	PERIOD_MODE,
+	PILLOW_KIND,
 	PROFILE_TYPE,
 	TRANSACTION_DRAFT,
 	TRANSACTION_OPTION_TYPE,
@@ -21,6 +22,8 @@ import {
 	CURRENCY_CODE,
 	DAY,
 	DEFAULT_CURRENCY,
+	EXPENSE,
+	INCOME,
 	MEMBERS_AVATAR_COLORS,
 	MONTH,
 	NOTE_HISTORY_LIMIT,
@@ -29,6 +32,7 @@ import {
 } from '@/constants';
 import { redirect } from 'next/navigation';
 import { buildPdf } from '@/lib/export-pdf';
+import { mapPillow } from '@/lib/pillow';
 
 function normalizeNote(note: string) {
 	return note.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
@@ -109,7 +113,7 @@ async function spentByCategory(start: Date, end: Date) {
 		.from('transactions')
 		.select('amount, type, category_id')
 		.eq('family_id', profile.family_id)
-		.eq('type', 'expense')
+		.eq('type', EXPENSE)
 		.gte('created_at', start.toISOString())
 		.lt('created_at', end.toISOString());
 
@@ -723,7 +727,7 @@ export async function getExpenseBreakdown(
 		.from('transactions')
 		.select('amount, category_id, categories(name, icon), note, created_at')
 		.eq('family_id', profile.family_id)
-		.eq('type', 'expense')
+		.eq('type', EXPENSE)
 		.gte('created_at', start.toISOString())
 		.lt('created_at', end.toISOString());
 
@@ -855,7 +859,7 @@ function buildCsv(rows: TRANSACTION_TYPE[], currency: string) {
 		[
 			formatInMinsk(row.created_at, 'date'),
 			formatInMinsk(row.created_at),
-			row.type === 'expense' ? 'Расход' : 'Доход',
+			row.type === EXPENSE ? 'Расход' : 'Доход',
 			row.categories?.name ?? '',
 			row.note ?? '',
 			Number(row.amount).toFixed(2).replace('.', ','),
@@ -919,7 +923,7 @@ export async function exportTransactionsCsv(period: PERIOD, format: EXPORT_FORMA
 
 	for (const row of prior ?? []) {
 		const amount = Number(row.amount);
-		carryOver += row.type === 'income' ? amount : -amount;
+		carryOver += row.type === INCOME ? amount : -amount;
 	}
 
 	const transactions = mapTransactions(rows);
@@ -929,4 +933,69 @@ export async function exportTransactionsCsv(period: PERIOD, format: EXPORT_FORMA
 		return { base64: await buildPdf(transactions, carryOver, currency, period), filename };
 	}
 	return { csv: buildCsv(transactions, currency), filename };
+}
+
+export async function getPillowHistory() {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return [];
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return [];
+
+	const { data: rows } = await supabase
+		.from('pillow')
+		.select('id, user_id, amount, kind, note, created_at')
+		.eq('family_id', profile.family_id)
+		.order('created_at', { ascending: false });
+
+	if (!rows?.length) return [];
+	return mapPillow(rows);
+}
+
+export async function createPillowEntry(input: {
+	id: string;
+	amount: number;
+	kind: PILLOW_KIND;
+	note?: string | null;
+	createdAt: Date;
+}) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { error } = await supabase.from('pillow').insert({
+		id: input.id,
+		family_id: profile.family_id,
+		user_id: user.id,
+		amount: input.amount,
+		kind: input.kind,
+		note: input?.note?.trim() === '' ? null : input?.note?.trim(),
+		created_at: input.createdAt ?? new Date(),
+	});
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/');
+	revalidatePath('/pillow');
+	return {};
 }

@@ -13,6 +13,7 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { HomeFallback } from '@/app/(app)/HomeFallback';
 import { MONTH_TRANSACTION_TYPE, TRANSACTION_OPTION_TYPE } from '@/types';
 import { HomePeopleSpend } from '@/components/family/HomePeopleSpend';
+import { INCOME } from '@/constants';
 
 const TRANSACTIONS_LIMIT = 5;
 
@@ -50,7 +51,7 @@ async function HomeContent() {
 
 		for (const row of rows ?? []) {
 			const amount = Number(row.amount);
-			if (row.type === 'income') income += amount;
+			if (row.type === INCOME) income += amount;
 			else expense += amount;
 		}
 
@@ -70,7 +71,7 @@ async function HomeContent() {
 
 		for (const row of prior ?? []) {
 			const amount = Number(row.amount);
-			carryOver += row.type === 'income' ? amount : -amount;
+			carryOver += row.type === INCOME ? amount : -amount;
 		}
 	}
 

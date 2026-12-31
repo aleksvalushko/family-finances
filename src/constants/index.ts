@@ -12,6 +12,8 @@ export const CSV = 'csv';
 export const PDF = 'pdf';
 export const ALL = 'all';
 export const ME = 'me';
+export const DEPOSIT = 'deposit';
+export const WITHDRAW = 'withdraw';
 export const COLORS = [
 	'#dc2e7f',
 	'#22c55e',
@@ -78,3 +80,5 @@ export const DEFAULT_CATEGORIES = [
 
 export const NOTE_SUGGESTIONS_LIMIT = 5;
 export const NOTE_HISTORY_LIMIT = 200;
+
+export const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'back'] as const;

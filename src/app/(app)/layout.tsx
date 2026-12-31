@@ -17,35 +17,38 @@ import { PreferencesProvider } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY, MONTH } from '@/constants';
 import { redirect } from 'next/navigation';
 import { FamilyMembersProvider } from '@/context/FamilyMembersContext';
+import { PillowDrawerProvider } from '@/context/PillowDrawerContext';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
 		<OptimisticTransactionsProvider>
 			<TransactionDrawerProvider>
 				<LimitsDrawerProvider>
-					<PeriodDrawerProvider>
-						<PendingProvider>
-							<AppShell>
-								<Suspense fallback={null}>
-									<RealtimeSlot />
-								</Suspense>
+					<PillowDrawerProvider>
+						<PeriodDrawerProvider>
+							<PendingProvider>
+								<AppShell>
+									<Suspense fallback={null}>
+										<RealtimeSlot />
+									</Suspense>
 
-								<Suspense fallback={null}>
-									<PreferencesSlot>
-										<MembersSlot>
-											<CategoriesSlot>
-												<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
-													{children}
-												</div>
+									<Suspense fallback={null}>
+										<PreferencesSlot>
+											<MembersSlot>
+												<CategoriesSlot>
+													<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
+														{children}
+													</div>
 
-												<AppNav />
-											</CategoriesSlot>
-										</MembersSlot>
-									</PreferencesSlot>
-								</Suspense>
-							</AppShell>
-						</PendingProvider>
-					</PeriodDrawerProvider>
+													<AppNav />
+												</CategoriesSlot>
+											</MembersSlot>
+										</PreferencesSlot>
+									</Suspense>
+								</AppShell>
+							</PendingProvider>
+						</PeriodDrawerProvider>
+					</PillowDrawerProvider>
 				</LimitsDrawerProvider>
 			</TransactionDrawerProvider>
 		</OptimisticTransactionsProvider>

@@ -1,17 +1,7 @@
 import { GROUPED_TRANSACTION_ITEM, GROUPED_TRANSACTIONS, TRANSACTION_TYPE } from '@/types';
 import { format } from 'date-fns';
 import { EXPENSE } from '@/constants';
-
-const formatDateTitle = (dateStr: Date): string => {
-	return new Intl.DateTimeFormat('ru-RU', {
-		day: 'numeric',
-		month: 'long',
-	})
-		.formatToParts(dateStr)
-		.filter((part) => part.type === 'month' || part.type === 'day')
-		.map((part) => part.value)
-		.join(' ');
-};
+import { formatDateTitle } from '@/lib/utils';
 
 export function groupTransaction(transactions: TRANSACTION_TYPE[]): GROUPED_TRANSACTIONS {
 	const grouped = new Map<string, GROUPED_TRANSACTION_ITEM>();

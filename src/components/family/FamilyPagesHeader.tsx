@@ -12,7 +12,7 @@ export async function FamilyPagesHeader({
 	userName: string;
 }) {
 	return (
-		<div className='flex w-full justify-between'>
+		<div className='flex w-full items-center justify-between'>
 			<div className='flex flex-col justify-start'>
 				{eyebrow ? <p className='eyebrow items-start'>{eyebrow}</p> : null}
 				<h1 className='text-[24px] font-bold tracking-[-.04em]'>{title}</h1>

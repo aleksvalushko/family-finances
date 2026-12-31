@@ -4,6 +4,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { periodLabel, PERIOD } from '@/lib/period';
 import { TRANSACTION_TYPE } from '@/types';
+import { EXPENSE, INCOME } from '@/constants';
 
 function minskFormat(iso: string, date: boolean) {
 	return new Intl.DateTimeFormat(
@@ -167,10 +168,10 @@ export async function buildPdf(
 	}
 
 	const income = rows
-		.filter((row) => row.type === 'income')
+		.filter((row) => row.type === INCOME)
 		.reduce((sum, row) => sum + Number(row.amount), 0);
 	const expense = rows
-		.filter((row) => row.type === 'expense')
+		.filter((row) => row.type === EXPENSE)
 		.reduce((sum, row) => sum + Number(row.amount), 0);
 
 	const balance = carryOver + income - expense;
@@ -194,7 +195,7 @@ export async function buildPdf(
 	for (const row of rows) {
 		drawRow([
 			`${minskFormat(row.created_at, true)} ${minskFormat(row.created_at, false)}`,
-			row.type === 'expense' ? 'Расход' : 'Доход',
+			row.type === EXPENSE ? 'Расход' : 'Доход',
 			row.categories?.name ?? 'Без категории',
 			row.note ?? '',
 			`${money(Number(row.amount))} ${currency}`,

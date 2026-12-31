@@ -17,7 +17,7 @@ import 'react-swipeable-list/dist/styles.css';
 import { usePending } from '@/context/PendingContext';
 import { useFamilyMember, useFamilyMembers } from '@/context/FamilyMembersContext';
 import { getShortName } from '@/lib/shortName';
-import { MEMBERS_AVATAR_COLORS } from '@/constants';
+import { EXPENSE, INCOME, MEMBERS_AVATAR_COLORS } from '@/constants';
 
 export function TransactionRow({
 	transaction,
@@ -39,7 +39,7 @@ export function TransactionRow({
 	const authorColor = author?.color ?? MEMBERS_AVATAR_COLORS[0];
 
 	function getAmount(value: string, type: TRANSACTION_OPTION_TYPE): string {
-		return type === 'expense' ? `- ${value}` : `+ ${value}`;
+		return type === EXPENSE ? `- ${value}` : `+ ${value}`;
 	}
 
 	function getTransactionTime(date: string): string {
@@ -110,7 +110,7 @@ export function TransactionRow({
 					className='border-input-border flex h-[70px] w-full items-center justify-between border-b bg-transparent px-[10px] py-[14px]'>
 					<div className='flex flex-row items-center gap-[2px]'>
 						<div
-							className={`relative grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === 'income' ? 'text-button bg-button/10' : 'bg-surface-2 text-muted-fg'}`}>
+							className={`relative grid h-[41px] w-[41px] place-items-center rounded-[10px] ${transaction.type === INCOME ? 'text-button bg-button/10' : 'bg-surface-2 text-muted-fg'}`}>
 							<CategoryIcon name={transaction.categories?.icon} className='size-4' />
 							{showAuthor ? (
 								<span
@@ -133,7 +133,7 @@ export function TransactionRow({
 					</div>
 					<div className='ml-[12px] flex flex-col items-end'>
 						<span
-							className={`text-[13px] font-semibold ${transaction.type === 'income' ? 'text-button' : ''}`}>
+							className={`text-[13px] font-semibold ${transaction.type === INCOME ? 'text-button' : ''}`}>
 							{getAmount(amount, transaction.type)}
 						</span>
 						<time dateTime={transaction.created_at} className='text-muted-fg text-[11px]'>
