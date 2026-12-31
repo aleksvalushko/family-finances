@@ -50,3 +50,31 @@ export function groupPillow(rows: PILLOW[]): GROUPED_PILLOW_ITEM[] {
 
 	return Array.from(grouped.values());
 }
+
+export function mergePillowRows(
+	server: PILLOW[],
+	optimistic: PILLOW[],
+	deletedIds: string[] = []
+): PILLOW[] {
+	const deleted = new Set(deletedIds);
+	const visibleServer = server.filter((row) => !deleted.has(row.id));
+	const visibleOptimistic = optimistic.filter((row) => !deleted.has(row.id));
+	const serverIds = new Set(visibleServer.map((row) => row.id));
+	const onlyOptimistic = visibleOptimistic.filter((row) => !serverIds.has(row.id));
+	const fromServer = visibleServer.map(
+		(row) => visibleOptimistic.find((item) => item.id === row.id) ?? row
+	);
+
+	return [...onlyOptimistic, ...fromServer].sort(
+		(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+	);
+}
+
+export function isSamePillowRow(server: PILLOW, opt: PILLOW): boolean {
+	return (
+		Number(server.amount) === Number(opt.amount) &&
+		server.kind === opt.kind &&
+		(server.note ?? null) === (opt.note ?? null) &&
+		new Date(server.createdAt).getTime() === new Date(opt.createdAt).getTime()
+	);
+}

@@ -20,7 +20,7 @@ export function DrawerForm({
 	close: () => void;
 }) {
 	const categories = useCategories();
-	const { addOptimistic, removeOptimistic } = useOptimisticTransactions();
+	const { addOptimistic, removeOptimistic, setError: setPageError } = useOptimisticTransactions();
 	const currentMember = useCurrentMember();
 
 	const [amount, setAmount] = useState(draft?.amount ?? 0);
@@ -47,7 +47,7 @@ export function DrawerForm({
 			amount,
 			type,
 			note: noteValue,
-			created_at: new Date().toISOString(),
+			created_at: new Date(createdAt).toISOString(),
 			categoryId: categoryId || null,
 			categories: category ? { name: category.name, icon: category.icon } : null,
 		};
@@ -58,7 +58,9 @@ export function DrawerForm({
 		}
 
 		setError('');
+		setPageError('');
 		addOptimistic(optimisticRow);
+		close();
 
 		const result = draft
 			? await updateTransactionInDB({
@@ -81,10 +83,8 @@ export function DrawerForm({
 
 		if (result?.error) {
 			removeOptimistic(id);
-			setError(result.error);
-			return;
+			setPageError(result.error);
 		}
-		close();
 	}
 
 	return (

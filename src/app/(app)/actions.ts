@@ -7,6 +7,7 @@ import {
 	EXPORT_FORMAT,
 	FAMILY_MEMBER_TYPE,
 	PERIOD_MODE,
+	PILLOW_DRAFT,
 	PILLOW_KIND,
 	PROFILE_TYPE,
 	TRANSACTION_DRAFT,
@@ -992,6 +993,71 @@ export async function createPillowEntry(input: {
 		note: input?.note?.trim() === '' ? null : input?.note?.trim(),
 		created_at: input.createdAt ?? new Date(),
 	});
+
+	if (error) return { error: error.message };
+
+	revalidatePath('/');
+	revalidatePath('/pillow');
+	return {};
+}
+
+export async function updatePillowEntry(pillowEntry: PILLOW_DRAFT) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { data, error } = await supabase
+		.from('pillow')
+		.update({
+			amount: pillowEntry.amount,
+			kind: pillowEntry.kind,
+			note: pillowEntry.note?.trim() || null,
+			created_at: pillowEntry.createdAt ?? new Date(),
+		})
+		.eq('id', pillowEntry.id)
+		.eq('family_id', profile.family_id)
+		.select('id');
+
+	if (error) return { error: error.message };
+	if (!data?.length) return { error: 'Запись не найдена' };
+
+	revalidatePath('/');
+	revalidatePath('/pillow');
+	return {};
+}
+
+export async function deletePillowEntry(pillowEntryId: string) {
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	if (!user) return { error: 'Нет сессии' };
+
+	const { data: profile } = await supabase
+		.from('profiles')
+		.select('family_id')
+		.eq('id', user.id)
+		.single();
+
+	if (!profile?.family_id) return { error: 'Нет семьи' };
+
+	const { error } = await supabase
+		.from('pillow')
+		.delete()
+		.eq('id', pillowEntryId)
+		.eq('family_id', profile.family_id);
 
 	if (error) return { error: error.message };
 

@@ -5,12 +5,17 @@ import { usePillowDrawer } from '@/context/PillowDrawerContext';
 import { DEPOSIT } from '@/constants';
 import { useState } from 'react';
 import { PillowForm } from '@/components/pillow/PillowForm';
-import { createPillowEntry } from '@/app/(app)/actions';
+import { createPillowEntry, updatePillowEntry } from '@/app/(app)/actions';
+import { useCurrentMember } from '@/context/FamilyMembersContext';
+import { PILLOW } from '@/types';
+import { useOptimisticPillow } from '@/context/OptimisticPillowContext';
 
 export function PillowDrawer() {
 	const { open, draft, kind, close } = usePillowDrawer();
 	const isEdit = Boolean(draft?.id);
 	const currentKind = draft?.kind ?? kind;
+	const currentMember = useCurrentMember();
+	const { addOptimistic, removeOptimistic, setError } = useOptimisticPillow();
 
 	const [createdAt, setCreatedAt] = useState(() => draft?.createdAt ?? new Date());
 	const [note, setNote] = useState(() => draft?.note ?? '');
@@ -19,25 +24,57 @@ export function PillowDrawer() {
 	const initialRaw = draft ? draft.amount.toFixed(2).replace('.', ',') : '0';
 
 	async function save() {
+		if (amount <= 0) return;
+
 		const id = draft?.id ?? crypto.randomUUID();
+		const noteValue = note.trim() === '' ? null : note.trim();
 
 		if (!currentKind) return;
 
-		await createPillowEntry({
+		const userId = draft?.userId ?? currentMember?.id;
+		if (!userId) return;
+
+		const optimisticRow: PILLOW = {
 			id,
+			userId,
 			amount,
 			kind: currentKind,
-			note: note.trim() === '' ? null : note.trim(),
-			createdAt,
-		});
+			note: noteValue,
+			createdAt: new Date(createdAt).toISOString(),
+		};
+
+		setError('');
+		addOptimistic(optimisticRow);
 		close();
+
+		const result = draft
+			? await updatePillowEntry({
+					id,
+					userId,
+					amount,
+					kind: currentKind,
+					note: noteValue,
+					createdAt,
+				})
+			: await createPillowEntry({
+					id,
+					amount,
+					kind: currentKind,
+					note: noteValue,
+					createdAt,
+				});
+
+		if (result?.error) {
+			removeOptimistic(id);
+			setError(result.error);
+		}
 	}
 
 	return (
 		<AppDrawer
 			open={open}
 			onCloseAction={close}
-			eyebrow={isEdit ? 'Редактирование' : 'Подушка'}
+			eyebrow={isEdit ? 'Редактирование' : 'Копилка'}
 			title={isEdit ? 'Редактировать запись' : currentKind === DEPOSIT ? 'Отложить' : 'Забрать'}
 			contentScroll={false}>
 			<div className='flex h-full min-h-0 flex-col gap-2 px-3'>
@@ -45,16 +82,11 @@ export function PillowDrawer() {
 					initialRaw={initialRaw}
 					createdAt={createdAt}
 					setCreatedAtAction={setCreatedAt}
-					noteLabel={currentKind === DEPOSIT ? 'Заметка' : 'Зачем забираем'}
+					kind={currentKind}
 					note={note}
 					setNoteAction={setNote}
 					setAmountAction={setAmount}
 					saveAction={save}
-					infoMessage={
-						currentKind === DEPOSIT
-							? 'Сумма уйдёт из месячного баланса'
-							: 'Деньги вернутся в месячный баланс'
-					}
 				/>
 			</div>
 		</AppDrawer>

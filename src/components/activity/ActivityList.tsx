@@ -1,24 +1,29 @@
 'use client';
 
-import { GROUPED_TRANSACTIONS, WHOSE_TRANSACTIONS } from '@/types';
+import { TRANSACTION_TYPE, WHOSE_TRANSACTIONS } from '@/types';
 import { formatMoney, formatMoneyNumber } from '@/lib/money';
 import { TransactionRow } from '@/components/family/TransactionRow';
 import { periodLabel } from '@/lib/period';
 import { usePreferences } from '@/context/PreferencesContext';
 import { ALL, DEFAULT_CURRENCY, ME } from '@/constants';
 import { useCurrentMember, useFamilyMembers } from '@/context/FamilyMembersContext';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { groupTransaction } from '@/lib/group-transactions';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { CircleX, Search } from 'lucide-react';
 import TextField from '@/components/ui/TextField';
+import { isSameTransactionRow, mergeTransactions } from '@/lib/transactions';
+import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
 
 type PROPS = {
-	transactions: GROUPED_TRANSACTIONS;
+	transactions: TRANSACTION_TYPE[];
+	start: string;
+	end: string;
 };
 
-export function ActivityList({ transactions }: PROPS) {
+export function ActivityList({ transactions, start, end }: PROPS) {
 	const preferences = usePreferences();
+	const { optimistic, deletedIds, removeOptimistic, unmarkDeleted } = useOptimisticTransactions();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 	const members = useFamilyMembers();
 	const currentMember = useCurrentMember();
@@ -27,31 +32,39 @@ export function ActivityList({ transactions }: PROPS) {
 	const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
 	const showFilter = members.length > 1;
 
+	const merged = useMemo(() => {
+		const periodOptimistic = optimistic.filter((row) => {
+			const date = new Date(row.created_at);
+			return date >= new Date(start) && date < new Date(end);
+		});
+		return mergeTransactions(transactions, periodOptimistic, deletedIds);
+	}, [transactions, optimistic, deletedIds, start, end]);
+
 	const visible = useMemo(() => {
-		if (who !== ME || !currentMember) {
-			const items = transactions
-				.flatMap((group) => group.items)
-				.filter(
-					(item) =>
-						item.note?.trim().toLowerCase().includes(filter.toLowerCase()) ||
-						item.categories?.name?.trim().toLowerCase().includes(filter.toLowerCase()) ||
-						formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
-				);
-			return groupTransaction(items);
+		const source = merged.filter((item) => {
+			const matchesWho = who !== ME || !currentMember || item.userId === currentMember.id;
+			const matchesFilter =
+				item.note?.trim().toLowerCase().includes(filter.toLowerCase()) ||
+				item.categories?.name?.trim().toLowerCase().includes(filter.toLowerCase()) ||
+				formatMoneyNumber(item.amount).includes(filter.replace('.', ','));
+			return matchesWho && matchesFilter;
+		});
+
+		return groupTransaction(source);
+	}, [merged, who, currentMember, filter]);
+
+	useEffect(() => {
+		for (const opt of optimistic) {
+			const server = transactions.find((tx) => tx.id === opt.id);
+			if (!server) continue;
+			if (isSameTransactionRow(server, opt)) removeOptimistic(opt.id);
 		}
 
-		const items = transactions
-			.flatMap((group) => group.items)
-			.filter((item) => item.userId === currentMember?.id)
-			.filter(
-				(item) =>
-					item.note?.trim().toLowerCase().includes(filter.toLowerCase()) ||
-					item.categories?.name?.trim().toLowerCase().includes(filter.toLowerCase()) ||
-					formatMoneyNumber(item.amount).includes(filter.replace('.', ','))
-			);
-
-		return groupTransaction(items);
-	}, [transactions, who, currentMember, filter]);
+		for (const id of deletedIds) {
+			const server = transactions.find((tx) => tx.id === id);
+			if (!server) unmarkDeleted(id);
+		}
+	}, [transactions, optimistic, deletedIds, removeOptimistic, unmarkDeleted]);
 
 	return (
 		<div className='flex flex-col gap-4'>
@@ -88,6 +101,10 @@ export function ActivityList({ transactions }: PROPS) {
 				</Tabs>
 			) : null}
 
+			<span className='text-muted-fg text-[0.7rem]'>
+				Смахните влево, чтобы редактировать или удалить запись
+			</span>
+
 			<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
 				{visible.length ? (
 					visible.map((transaction) => (
@@ -115,9 +132,7 @@ export function ActivityList({ transactions }: PROPS) {
 					))
 				) : (
 					<span>
-						{who === ME && transactions.length
-							? 'В этом периоде у вас нет операций'
-							: 'Нет операций'}
+						{who === ME && merged.length ? 'В этом периоде у вас нет операций' : 'Нет операций'}
 					</span>
 				)}
 			</ul>

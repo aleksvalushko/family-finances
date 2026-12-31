@@ -6,7 +6,7 @@ export function MoreFallback() {
 	return (
 		<MorePage
 			header={
-				<div className='flex w-full items-start justify-between'>
+				<div className='flex w-full items-center justify-between'>
 					<div className='flex flex-col gap-2'>
 						<div className='h-3 w-28 animate-pulse rounded bg-white/10' />
 						<div className='h-7 w-24 animate-pulse rounded-lg bg-white/20' />
@@ -54,13 +54,13 @@ export function MoreFallback() {
 				</div>
 			}
 			actions={
-				<div className='flex h-full min-h-0 flex-col gap-2'>
-					<div className='m-[10px_0_0] h-3 w-20 animate-pulse rounded bg-white/10' />
+				<div className='flex h-full min-h-0 flex-col'>
+					<div className='m-[10px_0_13px] h-3 w-20 animate-pulse rounded bg-white/10' />
 					<div className='more-card min-h-0 flex-1 justify-start overflow-hidden'>
-						{[0, 1].map((row) => (
+						{[0, 1, 2].map((row) => (
 							<div
 								key={row}
-								className='flex h-[52px] w-full items-center justify-between border-b p-[8px_14px] last:border-b-0'>
+								className='flex w-full items-center justify-between border-b p-[8px_14px] last:border-b-0'>
 								<div className='flex items-center gap-2'>
 									<div className='h-[41px] w-[41px] animate-pulse rounded-[10px] bg-white/10' />
 									<div className='h-3 w-36 animate-pulse rounded bg-white/20' />

@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
 import { ChevronRight } from 'lucide-react';
-import { getTransactions } from '@/app/(app)/actions';
+import { getPillowHistory, getTransactions } from '@/app/(app)/actions';
 import { HomeTransactionList } from '@/components/family/HomeTransactionList';
 import { HomeBalanceCard } from '@/components/family/HomeBalanceCard';
 import { currentMonth } from '@/lib/period';
@@ -34,8 +34,6 @@ async function HomeContent() {
 		.eq('id', user.id)
 		.single();
 
-	let income = 0;
-	let expense = 0;
 	let carryOver = 0;
 	let monthTransactions: MONTH_TRANSACTION_TYPE[] = [];
 
@@ -48,12 +46,6 @@ async function HomeContent() {
 			.eq('family_id', profile.family_id)
 			.gte('created_at', start.toISOString())
 			.lt('created_at', end.toISOString());
-
-		for (const row of rows ?? []) {
-			const amount = Number(row.amount);
-			if (row.type === INCOME) income += amount;
-			else expense += amount;
-		}
 
 		monthTransactions = (rows ?? []).map((row) => ({
 			id: row.id,
@@ -89,6 +81,8 @@ async function HomeContent() {
 
 	const latestTransactions = await getTransactions(TRANSACTIONS_LIMIT);
 
+	const serverPillowRows = await getPillowHistory();
+
 	return (
 		<SplitPage
 			header={
@@ -102,9 +96,8 @@ async function HomeContent() {
 				<div className='flex h-full min-h-0 flex-col gap-4'>
 					<HomeBalanceCard
 						carryOver={carryOver}
-						income={income}
-						expense={expense}
-						serverTransactions={latestTransactions}
+						serverPillowRows={serverPillowRows}
+						monthTransactions={monthTransactions}
 					/>
 					<HomePeopleSpend monthTransactions={monthTransactions} />
 				</div>

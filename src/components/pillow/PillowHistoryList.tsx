@@ -5,15 +5,35 @@ import { formatMoney, formatMoneyNumber } from '@/lib/money';
 import { DEFAULT_CURRENCY } from '@/constants';
 import { PILLOW } from '@/types';
 import { usePreferences } from '@/context/PreferencesContext';
-import { useMemo } from 'react';
-import { groupPillow } from '@/lib/pillow';
+import { useEffect, useMemo } from 'react';
+import { groupPillow, isSamePillowRow, mergePillowRows } from '@/lib/pillow';
 import { periodLabel } from '@/lib/period';
+import { useOptimisticPillow } from '@/context/OptimisticPillowContext';
 
 export function PillowHistoryList({ rows }: { rows: PILLOW[] }) {
 	const preferences = usePreferences();
+	const { optimistic, deletedIds, removeOptimistic, unmarkDeleted } = useOptimisticPillow();
+
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
-	const visible = useMemo(() => groupPillow(rows), [rows]);
+	const merged = useMemo(
+		() => mergePillowRows(rows, optimistic, deletedIds),
+		[rows, optimistic, deletedIds]
+	);
+	const visible = useMemo(() => groupPillow(merged), [merged]);
+
+	useEffect(() => {
+		for (const opt of optimistic) {
+			const server = rows.find((row) => row.id === opt.id);
+			if (!server) continue;
+			if (isSamePillowRow(server, opt)) removeOptimistic(opt.id);
+		}
+
+		for (const id of deletedIds) {
+			const server = rows.find((row) => row.id === id);
+			if (!server) unmarkDeleted(id);
+		}
+	}, [rows, optimistic, deletedIds, removeOptimistic, unmarkDeleted]);
 
 	return (
 		<div>
@@ -41,7 +61,7 @@ export function PillowHistoryList({ rows }: { rows: PILLOW[] }) {
 						</li>
 					))
 				) : (
-					<span>{rows.length ? '' : 'У вас пока нет операций'}</span>
+					<span className='text-muted-fg'>{merged.length ? '' : 'В вашей копилке пока пусто'}</span>
 				)}
 			</ul>
 		</div>

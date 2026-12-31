@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
-import { parsePeriod, periodHref, snap } from '@/lib/period';
+import { parsePeriod, snap } from '@/lib/period';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { PeriodAnalytics } from '@/components/budget/PeriodAnalytics';
 import { getBudgetLimits } from '@/app/(app)/actions';
@@ -13,7 +13,6 @@ import { BUDGET, DAY, MONTH } from '@/constants';
 import { BudgetFallback } from '@/app/(app)/budget/BudgetFallback';
 import { StackPage } from '@/components/pages/StackPage';
 import { SectionHeading } from '@/components/SectionHeading';
-import { redirect } from 'next/navigation';
 import { format } from 'date-fns';
 
 async function BudgetContent({
@@ -50,12 +49,6 @@ async function BudgetContent({
 		mode: analyticsMode,
 		date: analyticsMode === DAY ? format(new Date(), 'dd-MM-yyyy') : period.date,
 	});
-
-	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
-	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
-	if (rawPeriod !== period.mode || rawDate !== period.date) {
-		redirect(periodHref(period, BUDGET));
-	}
 
 	const limits = await getBudgetLimits(period);
 

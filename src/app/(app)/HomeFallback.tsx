@@ -11,7 +11,7 @@ export function HomeFallback() {
 	return (
 		<SplitPage
 			header={
-				<div className='flex w-full items-start justify-between'>
+				<div className='flex w-full items-center justify-between'>
 					<div className='flex flex-col gap-2'>
 						<div className='h-3 w-24 animate-pulse rounded bg-white/10' />
 						<div className='h-7 w-48 animate-pulse rounded-lg bg-white/20' />
@@ -21,19 +21,33 @@ export function HomeFallback() {
 			}
 			left={
 				<div className='flex h-full min-h-0 flex-col gap-4'>
-					<div className='balance-card tablet:flex-1 justify-between'>
-						<div className='flex flex-col gap-2'>
-							<div className='h-3 w-28 animate-pulse rounded bg-white/10' />
-							<div className='h-10 w-40 animate-pulse rounded-lg bg-white/20' />
-						</div>
-						<div className='border-input-border mt-[23px] flex flex-row gap-12 border-t pt-[18px]'>
-							<div className='flex flex-col gap-2'>
-								<div className='h-3 w-16 animate-pulse rounded bg-white/10' />
-								<div className='h-3 w-20 animate-pulse rounded bg-white/20' />
+					<div className='balance-card tablet:flex-1 tablet:justify-center justify-between'>
+						<div className='p-[1.56rem_1.5rem_0]'>
+							<div className='border-input-border flex flex-col border-b pb-3'>
+								<div className='mb-[5px] h-3 w-28 animate-pulse rounded bg-white/10' />
+								<div className='h-12 w-44 animate-pulse rounded-lg bg-white/20' />
 							</div>
-							<div className='flex flex-col gap-2'>
-								<div className='h-3 w-16 animate-pulse rounded bg-white/10' />
+						</div>
+						<div className='mt-[23px] p-[1.125rem_1.5rem_0]'>
+							<div className='border-input-border flex flex-row flex-wrap gap-4 border-b pb-4'>
+								<div className='flex flex-col gap-2'>
+									<div className='h-3 w-16 animate-pulse rounded bg-white/10' />
+									<div className='h-3 w-20 animate-pulse rounded bg-white/20' />
+								</div>
+								<div className='flex flex-col gap-2'>
+									<div className='h-3 w-16 animate-pulse rounded bg-white/10' />
+									<div className='h-3 w-20 animate-pulse rounded bg-white/20' />
+								</div>
+							</div>
+						</div>
+						<div className='flex flex-row items-center justify-between gap-4 p-[0.75rem_1.5rem]'>
+							<div className='flex flex-row items-center gap-2'>
+								<div className='h-[36px] w-[36px] animate-pulse rounded-[12px] bg-white/10' />
+								<div className='h-3 w-16 animate-pulse rounded bg-white/20' />
+							</div>
+							<div className='flex flex-row items-center gap-2'>
 								<div className='h-3 w-20 animate-pulse rounded bg-white/20' />
+								<div className='h-4 w-4 animate-pulse rounded bg-white/10' />
 							</div>
 						</div>
 					</div>

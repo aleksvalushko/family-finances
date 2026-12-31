@@ -14,10 +14,10 @@ import {
 	Type,
 } from 'react-swipeable-list';
 import 'react-swipeable-list/dist/styles.css';
-import { usePending } from '@/context/PendingContext';
 import { useFamilyMember, useFamilyMembers } from '@/context/FamilyMembersContext';
 import { getShortName } from '@/lib/shortName';
 import { EXPENSE, INCOME, MEMBERS_AVATAR_COLORS } from '@/constants';
+import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
 
 export function TransactionRow({
 	transaction,
@@ -27,7 +27,7 @@ export function TransactionRow({
 	amount: string;
 }) {
 	const { openEdit } = useTransactionDrawer();
-	const run = usePending();
+	const { markDeleted, unmarkDeleted, setError } = useOptimisticTransactions();
 	const [actionsKey, setActionsKey] = useState(0);
 	const startX = useRef(0);
 	const members = useFamilyMembers();
@@ -63,10 +63,14 @@ export function TransactionRow({
 		});
 	}
 
-	function removeTransaction() {
-		run(async () => {
-			await deleteTransaction(transaction.id);
-		});
+	async function removeTransaction() {
+		markDeleted(transaction.id);
+		const result = await deleteTransaction(transaction.id);
+
+		if (result?.error) {
+			unmarkDeleted(transaction.id);
+			setError(result.error);
+		}
 	}
 
 	function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {

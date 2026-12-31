@@ -1,9 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { getRange, parsePeriod, periodHref } from '@/lib/period';
-import { groupTransaction } from '@/lib/group-transactions';
+import { getRange, parsePeriod } from '@/lib/period';
 import { mapTransactions } from '@/lib/transactions';
 import { ActivityList } from '@/components/activity/ActivityList';
 import { FamilyPagesHeader } from '@/components/family/FamilyPagesHeader';
@@ -39,12 +37,6 @@ async function ActivityContent({
 
 	const period = parsePeriod(raw, profile.default_period ?? MONTH);
 
-	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
-	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
-	if (rawPeriod !== period.mode || rawDate !== period.date) {
-		redirect(periodHref(period, ACTIVITY));
-	}
-
 	const { start, end } = getRange(period);
 
 	const { data: rows } = await supabase
@@ -56,7 +48,6 @@ async function ActivityContent({
 		.order('created_at', { ascending: false });
 
 	const transactions = mapTransactions(rows ?? []);
-	const grouped = groupTransaction(transactions);
 
 	return (
 		<StackPage
@@ -70,7 +61,11 @@ async function ActivityContent({
 					<PeriodHeader period={period} tab={ACTIVITY} />
 				</div>
 			}>
-			<ActivityList transactions={grouped} />
+			<ActivityList
+				transactions={transactions}
+				start={start.toISOString()}
+				end={end.toISOString()}
+			/>
 		</StackPage>
 	);
 }

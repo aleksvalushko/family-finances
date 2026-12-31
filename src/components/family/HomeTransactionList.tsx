@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/money';
 import { useEffect } from 'react';
 import { usePreferences } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY } from '@/constants';
+import { isSameTransactionRow, mergeTransactions } from '@/lib/transactions';
 
 export function HomeTransactionList({
 	serverTransactions,
@@ -15,36 +16,25 @@ export function HomeTransactionList({
 	serverTransactions: TRANSACTION_TYPE[];
 	limit: number;
 }) {
-	const { optimistic, removeOptimistic } = useOptimisticTransactions();
+	const { optimistic, deletedIds, removeOptimistic, unmarkDeleted } = useOptimisticTransactions();
 	const preferences = usePreferences();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
-	const serverIds = new Set(serverTransactions.map((tx) => tx.id));
-
-	// временные, которых сервер ещё не прислал
-	const onlyOptimistic = optimistic.filter((tx) => !serverIds.has(tx.id));
-
-	// серверные: если есть правка в optimistic — берём её
-	const fromServer = serverTransactions.map(
-		(tx) => optimistic.find((item) => item.id === tx.id) ?? tx
-	);
-
-	const visible = [...onlyOptimistic, ...fromServer].slice(0, limit);
+	const merged = mergeTransactions(serverTransactions, optimistic, deletedIds);
+	const visible = merged.slice(0, limit);
 
 	useEffect(() => {
 		for (const opt of optimistic) {
 			const server = serverTransactions.find((tx) => tx.id === opt.id);
 			if (!server) continue;
-
-			const same =
-				Number(server.amount) === Number(opt.amount) &&
-				server.type === opt.type &&
-				(server.categoryId ?? null) === (opt.categoryId ?? null) &&
-				(server.note ?? null) === (opt.note ?? null);
-
-			if (same) removeOptimistic(opt.id);
+			if (isSameTransactionRow(server, opt)) removeOptimistic(opt.id);
 		}
-	}, [serverTransactions, optimistic, removeOptimistic]);
+
+		for (const id of deletedIds) {
+			const server = serverTransactions.find((tx) => tx.id === id);
+			if (!server) unmarkDeleted(id);
+		}
+	}, [serverTransactions, optimistic, deletedIds, removeOptimistic, unmarkDeleted]);
 
 	if (visible.length === 0) {
 		return (

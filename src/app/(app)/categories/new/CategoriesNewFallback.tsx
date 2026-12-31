@@ -27,7 +27,7 @@ export function CategoriesNewFallback() {
 				<div className='flex h-full min-h-0 flex-col'>
 					<div className='flex shrink-0 flex-col gap-2'>
 						<div className='h-3 w-32 animate-pulse rounded bg-white/10' />
-						<div className='h-11 w-full animate-pulse rounded-[12px] bg-white/10' />
+						<div className='h-[51px] w-full animate-pulse rounded-[14px] bg-white/10' />
 					</div>
 
 					<div className='bg-tabs mt-[15px] flex h-[50px] w-full shrink-0 items-center gap-2 rounded-[14px] p-1'>

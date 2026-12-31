@@ -5,7 +5,6 @@ import { getCategories, getFamilyMembers } from '@/app/(app)/actions';
 import { connection } from 'next/server';
 import { CategoriesProvider } from '@/context/CategoriesContext';
 import { TransactionDrawerProvider } from '@/context/TransactionDrawerContext';
-import { PendingProvider } from '@/context/PendingContext';
 import { AppShell } from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/server';
 import { FamilyRealtime } from '@/components/FamilyRealtime';
@@ -18,15 +17,17 @@ import { DEFAULT_CURRENCY, MONTH } from '@/constants';
 import { redirect } from 'next/navigation';
 import { FamilyMembersProvider } from '@/context/FamilyMembersContext';
 import { PillowDrawerProvider } from '@/context/PillowDrawerContext';
+import { OptimisticPillowProvider } from '@/context/OptimisticPillowContext';
+import { MutationError } from '@/components/MutationError';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
 	return (
 		<OptimisticTransactionsProvider>
-			<TransactionDrawerProvider>
-				<LimitsDrawerProvider>
-					<PillowDrawerProvider>
-						<PeriodDrawerProvider>
-							<PendingProvider>
+			<OptimisticPillowProvider>
+				<TransactionDrawerProvider>
+					<LimitsDrawerProvider>
+						<PillowDrawerProvider>
+							<PeriodDrawerProvider>
 								<AppShell>
 									<Suspense fallback={null}>
 										<RealtimeSlot />
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 											<MembersSlot>
 												<CategoriesSlot>
 													<div className='flex min-h-0 flex-1 flex-col overflow-hidden pt-4'>
+														<MutationError />
 														{children}
 													</div>
 
@@ -46,11 +48,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 										</PreferencesSlot>
 									</Suspense>
 								</AppShell>
-							</PendingProvider>
-						</PeriodDrawerProvider>
-					</PillowDrawerProvider>
-				</LimitsDrawerProvider>
-			</TransactionDrawerProvider>
+							</PeriodDrawerProvider>
+						</PillowDrawerProvider>
+					</LimitsDrawerProvider>
+				</TransactionDrawerProvider>
+			</OptimisticPillowProvider>
 		</OptimisticTransactionsProvider>
 	);
 }

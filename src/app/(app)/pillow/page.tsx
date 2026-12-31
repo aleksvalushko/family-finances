@@ -8,7 +8,6 @@ import { getPillowHistory } from '@/app/(app)/actions';
 import BackButton from '@/components/ui/BackButton';
 import { PillowHistoryList } from '@/components/pillow/PillowHistoryList';
 import { PillowCard } from '@/components/pillow/PillowCard';
-import { getPillowTotalAmount } from '@/lib/pillow';
 import { PillowDrawer } from '@/components/pillow/PillowDrawer';
 
 async function PillowContent() {
@@ -31,17 +30,16 @@ async function PillowContent() {
 	}
 
 	const rows = await getPillowHistory();
-	const total = getPillowTotalAmount(rows);
 
 	return (
 		<StackPage
 			header={
 				<div className='flex flex-row gap-4'>
 					<BackButton className='shrink-0' />
-					<FamilyPagesHeader title='Подушка (НЗ)' userName={profile?.display_name ?? ''} />
+					<FamilyPagesHeader title='Копилка' userName={profile?.display_name ?? ''} />
 				</div>
 			}>
-			<PillowCard total={total} />
+			<PillowCard rows={rows} />
 			<PillowHistoryList rows={rows} />
 			<PillowDrawer />
 		</StackPage>

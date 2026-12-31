@@ -11,15 +11,13 @@ export function ActivityFallback() {
 		<StackPage
 			header={
 				<div className='flex flex-col gap-4'>
-					{/* как FamilyPagesHeader */}
-					<div className='flex w-full items-start justify-between'>
+					<div className='flex w-full items-center justify-between'>
 						<div className='flex flex-col gap-2'>
 							<div className='h-3 w-24 animate-pulse rounded bg-white/10' />
 							<div className='h-7 w-40 animate-pulse rounded-lg bg-white/20' />
 						</div>
 						<div className='h-11 w-11 animate-pulse rounded-full bg-white/10' />
 					</div>
-					{/* как PeriodHeader */}
 					<div className='border-input-border bg-surface-1 tablet:w-[350px] flex h-[52px] items-center justify-between rounded-[15px] border px-3'>
 						<div className='h-5 w-5 animate-pulse rounded bg-white/10' />
 						<div className='flex flex-col items-center gap-1'>
@@ -31,15 +29,15 @@ export function ActivityFallback() {
 				</div>
 			}>
 			<div className='flex flex-col gap-4'>
-				<div className='bg-surface-1 border-input-border tablet:max-w-[540px] flex h-[50px] w-full items-center rounded-[14px] border p-[3px]'>
-					<div className='h-5 w-[75%] animate-pulse rounded-lg bg-white/10' />
-				</div>
+				<div className='bg-input tablet:max-w-[540px] h-[51px] w-full animate-pulse rounded-[14px] border' />
 				{showFilter ? (
 					<div className='bg-tabs tablet:max-w-[540px] flex h-[50px] w-full items-center rounded-[14px] p-[3px]'>
 						<div className='h-full flex-1 animate-pulse rounded-[11px] bg-white/10' />
 						<div className='h-full flex-1 animate-pulse rounded-[11px] bg-white/5' />
 					</div>
 				) : null}
+
+				<div className='h-3 w-64 animate-pulse rounded bg-white/10' />
 
 				<ul className='tablet:grid tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-3 flex flex-col gap-4'>
 					{[0, 1].map((group) => (

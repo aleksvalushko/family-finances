@@ -1,14 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import {
-	getRange,
-	isFuturePeriod,
-	parsePeriod,
-	periodComparisonCopy,
-	periodHref,
-	shift,
-} from '@/lib/period';
+import { getRange, isFuturePeriod, parsePeriod, periodComparisonCopy, shift } from '@/lib/period';
 import { PeriodHeader } from '@/components/PeriodHeader';
 import { getExpenseBreakdown } from '@/app/(app)/actions';
 import { ANALYTICS, MONTH } from '@/constants';
@@ -18,7 +11,6 @@ import { ExpenseDonut } from '@/components/budget/ExpenseDonut';
 import { AnalyticsFallback } from '@/app/(app)/budget/analytics/AnalyticsFallback';
 import { SplitPage } from '@/components/pages/SplitPage';
 import { SectionHeading } from '@/components/SectionHeading';
-import { redirect } from 'next/navigation';
 import { CategoryBreakdown } from '@/components/budget/CategoryBreakdown';
 
 async function AnalyticsContent({
@@ -52,11 +44,6 @@ async function AnalyticsContent({
 
 	const period = parsePeriod(raw, profile.default_period ?? MONTH);
 
-	const rawPeriod = Array.isArray(raw.period) ? raw.period[0] : raw.period;
-	const rawDate = Array.isArray(raw.date) ? raw.date[0] : raw.date;
-	if (rawPeriod !== period.mode || rawDate !== period.date) {
-		redirect(periodHref(period, ANALYTICS));
-	}
 	const previousPeriod = shift(period, -1);
 
 	const { start } = getRange(period);

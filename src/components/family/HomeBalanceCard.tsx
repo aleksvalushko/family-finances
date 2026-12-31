@@ -1,52 +1,85 @@
 'use client';
 
 import { useOptimisticTransactions } from '@/context/OptimisticTransactionsContext';
-import { TRANSACTION_TYPE } from '@/types';
 import { formatMoney, formatMoneyNumber } from '@/lib/money';
 import { usePreferences } from '@/context/PreferencesContext';
 import { DEFAULT_CURRENCY, INCOME } from '@/constants';
 import { ChevronRight, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { useOptimisticPillow } from '@/context/OptimisticPillowContext';
+import { useEffect, useMemo } from 'react';
+import { getPillowTotalAmount, isSamePillowRow, mergePillowRows } from '@/lib/pillow';
+import { MONTH_TRANSACTION_TYPE, PILLOW } from '@/types';
+import { currentMonth } from '@/lib/period';
 
 type PROPS = {
 	carryOver: number;
-	income: number;
-	expense: number;
-	serverTransactions: TRANSACTION_TYPE[];
+	serverPillowRows: PILLOW[];
+	monthTransactions: MONTH_TRANSACTION_TYPE[];
 };
 
 export function HomeBalanceCard({
 	carryOver: carryOver,
-	income: serverIncome,
-	expense: serverExpense,
-	serverTransactions,
+	serverPillowRows,
+	monthTransactions,
 }: PROPS) {
-	const { optimistic } = useOptimisticTransactions();
+	const { optimistic, deletedIds } = useOptimisticTransactions();
+	const {
+		optimistic: optimisticPillow,
+		deletedIds: deletedPillowIds,
+		removeOptimistic,
+		unmarkDeleted,
+	} = useOptimisticPillow();
 	const preferences = usePreferences();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
-	let income = serverIncome;
-	let expense = serverExpense;
+	const pillowTotal = useMemo(() => {
+		const merged = mergePillowRows(serverPillowRows, optimisticPillow, deletedPillowIds);
+		return getPillowTotalAmount(merged);
+	}, [serverPillowRows, optimisticPillow, deletedPillowIds]);
+
+	let income = 0;
+	let expense = 0;
+
+	const deleted = new Set(deletedIds);
+	const byId = new Map(
+		monthTransactions.filter((row) => !deleted.has(row.id)).map((row) => [row.id, row])
+	);
 
 	for (const opt of optimistic) {
-		const old = serverTransactions.find((tx) => tx.id === opt.id);
-		const nextAmount = Number(opt.amount);
-
-		if (!old) {
-			if (opt.type === INCOME) income += nextAmount;
-			else expense += nextAmount;
-			continue;
-		}
-
-		const prevAmount = Number(old.amount);
-		if (old.type === INCOME) income -= prevAmount;
-		else expense -= prevAmount;
-
-		if (opt.type === INCOME) income += nextAmount;
-		else expense += nextAmount;
+		if (deleted.has(opt.id)) continue;
+		byId.set(opt.id, {
+			id: opt.id,
+			userId: opt.userId,
+			amount: Number(opt.amount),
+			type: opt.type,
+			createdAt: opt.created_at,
+		});
 	}
 
-	const balance = carryOver + income - expense;
+	const { start, end } = currentMonth();
+
+	for (const row of byId.values()) {
+		const date = new Date(row.createdAt);
+		if (date < start || date >= end) continue;
+		if (row.type === INCOME) income += Number(row.amount);
+		else expense += Number(row.amount);
+	}
+
+	useEffect(() => {
+		for (const opt of optimisticPillow) {
+			const server = serverPillowRows.find((row) => row.id === opt.id);
+			if (!server) continue;
+			if (isSamePillowRow(server, opt)) removeOptimistic(opt.id);
+		}
+
+		for (const id of deletedPillowIds) {
+			const server = serverPillowRows.find((row) => row.id === id);
+			if (!server) unmarkDeleted(id);
+		}
+	}, [serverPillowRows, optimisticPillow, deletedPillowIds, removeOptimistic, unmarkDeleted]);
+
+	const balance = carryOver + income - expense - pillowTotal;
 
 	return (
 		<div className='balance-card tablet:flex-1 tablet:justify-center justify-between'>
@@ -96,9 +129,10 @@ export function HomeBalanceCard({
 					<div className='settings-icon h-[36px] w-[36px] shrink-0'>
 						<ShieldCheck className='size-5' />
 					</div>
-					<span>Подушка</span>
+					<span>Копилка</span>
 				</div>
-				<div>
+				<div className='flex flex-row items-center gap-2'>
+					<span className='text-button'>{formatMoney(pillowTotal, currency)}</span>
 					<ChevronRight className='text-muted-fg size-4' />
 				</div>
 			</Link>

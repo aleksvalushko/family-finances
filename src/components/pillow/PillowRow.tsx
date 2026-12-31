@@ -14,9 +14,12 @@ import 'react-swipeable-list/dist/styles.css';
 import { useFamilyMember } from '@/context/FamilyMembersContext';
 import { DEPOSIT, WITHDRAW } from '@/constants';
 import { usePillowDrawer } from '@/context/PillowDrawerContext';
+import { deletePillowEntry } from '@/app/(app)/actions';
+import { useOptimisticPillow } from '@/context/OptimisticPillowContext';
 
 export function PillowRow({ pillow, amount }: { pillow: PILLOW; amount: string }) {
 	const { openEdit } = usePillowDrawer();
+	const { markDeleted, unmarkDeleted, setError } = useOptimisticPillow();
 	const [actionsKey, setActionsKey] = useState(0);
 	const startX = useRef(0);
 	const author = useFamilyMember(pillow.userId);
@@ -47,10 +50,14 @@ export function PillowRow({ pillow, amount }: { pillow: PILLOW; amount: string }
 		});
 	}
 
-	function removePillow() {
-		// run(async () => {
-		// 	await deleteTransaction(transaction.id);
-		// });
+	async function removePillow() {
+		markDeleted(pillow.id);
+		const result = await deletePillowEntry(pillow.id);
+
+		if (result?.error) {
+			unmarkDeleted(pillow.id);
+			setError(result.error);
+		}
 	}
 
 	function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {

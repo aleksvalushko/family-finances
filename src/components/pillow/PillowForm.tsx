@@ -7,27 +7,27 @@ import { DateField } from '@/components/DateField';
 import TextField from '@/components/ui/TextField';
 import { AmountKeypad } from '@/components/AmountKeypad';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import { PILLOW_KIND } from '@/types';
+import { DEPOSIT } from '@/constants';
 
 export function PillowForm({
 	initialRaw,
 	createdAt,
 	setCreatedAtAction,
-	noteLabel,
+	kind,
 	note,
 	setNoteAction,
 	setAmountAction,
 	saveAction,
-	infoMessage,
 }: {
 	initialRaw: string;
 	createdAt: Date;
 	setCreatedAtAction?: (value: Date) => void;
-	noteLabel?: string | null;
+	kind?: PILLOW_KIND | null;
 	note?: string | null;
 	setNoteAction?: (value: string) => void;
 	setAmountAction: (value: number) => void;
 	saveAction: () => void;
-	infoMessage: string;
 }) {
 	const [raw, setRaw] = useState(initialRaw ?? '0');
 
@@ -40,7 +40,7 @@ export function PillowForm({
 			className='bg-drawer-background flex h-full min-h-0 flex-col gap-2'>
 			<DateField label='Дата' createdAt={createdAt} setCreatedAtAction={setCreatedAtAction} />
 			<TextField
-				label={noteLabel ?? ''}
+				label={kind === DEPOSIT ? 'Заметка' : 'Зачем забираем'}
 				placeholder='Откуда или зачем'
 				name='note'
 				value={note ?? ''}
@@ -56,7 +56,11 @@ export function PillowForm({
 			<AmountKeypad raw={raw} setRawAction={setRaw} setAmountAction={setAmountAction} />
 			<div className='text-label bg-active-tab flex flex-row items-center gap-2 rounded-lg px-2.5 py-2 text-[0.7rem]'>
 				<Info className='size-3' />
-				<span className='relative top-0.5'>{infoMessage}</span>
+				<span className='relative top-0.5'>
+					{kind === DEPOSIT
+						? 'Сумма уйдёт из месячного баланса'
+						: 'Деньги вернутся в месячный баланс'}
+				</span>
 			</div>
 			<SubmitButton disabled={+raw <= 0} className='mt-1 h-13'>
 				<>

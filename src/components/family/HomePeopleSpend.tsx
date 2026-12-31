@@ -17,7 +17,7 @@ type PROPS = {
 
 export function HomePeopleSpend({ monthTransactions }: PROPS) {
 	const members = useFamilyMembers();
-	const { optimistic } = useOptimisticTransactions();
+	const { optimistic, deletedIds } = useOptimisticTransactions();
 	const preferences = usePreferences();
 	const currency = preferences?.currency ?? DEFAULT_CURRENCY;
 
@@ -25,9 +25,12 @@ export function HomePeopleSpend({ monthTransactions }: PROPS) {
 
 	const items = useMemo(() => {
 		const { start, end } = currentMonth();
-		const byId = new Map(monthTransactions.map((row) => [row.id, row]));
-
+		const deleted = new Set(deletedIds);
+		const byId = new Map(
+			monthTransactions.filter((row) => !deleted.has(row.id)).map((row) => [row.id, row])
+		);
 		for (const opt of optimistic) {
+			if (deleted.has(opt.id)) continue;
 			byId.set(opt.id, {
 				id: opt.id,
 				userId: opt.userId,
@@ -58,7 +61,7 @@ export function HomePeopleSpend({ monthTransactions }: PROPS) {
 				percent: total > 0 ? Math.round((spent / total) * 100) : 0,
 			};
 		});
-	}, [monthTransactions, optimistic, members]);
+	}, [monthTransactions, optimistic, members, deletedIds]);
 
 	if (members.length <= 1) return null;
 
